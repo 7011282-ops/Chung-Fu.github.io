@@ -25,9 +25,12 @@ let assets = {
   eastHallCorner: [],
   eastHall: [],
 
-  // Office
-  office: [],
+  // Numbers & Nights
+  CameraAndNight: [],
+  CustomNightAndRareScreens: [],
+  Numbers: [],
 
+  // Office
   officeDoorLeft: [],
   officeDoorRight: [],
 
@@ -40,6 +43,8 @@ let assets = {
   officeMonitor: [],
 
   officeMap: [],
+  officeInside: [],
+  officeOther: [],
   officeHalloweene: [],
 
   // Cameras
@@ -47,7 +52,17 @@ let assets = {
 
   // UI
   static: [],
-  menu: []
+
+  // Main Menu
+  menuTitle: [],
+  menuContinue: [],
+  menuNewGame: [],
+
+  menuFreddy: [],
+
+  // Static Effects
+  staticDivided: [],
+  staticFull: [],
 
 };
 
@@ -113,6 +128,10 @@ let freddyPeekabooFiles = [39, 485, 489, 490, 491, 493, 495, 496, 497, 498, 499,
 
 let imageGroups = {
 
+
+  // JUMPSCARES
+
+
   bonnie: {
     folder: "FNaF 1 Textures/Jumpscares/Bonnie/",
     files: bonnieFiles
@@ -138,6 +157,10 @@ let imageGroups = {
     files: freddyPeekabooFiles
   },
 
+
+  // LOCATIONS
+
+
   backstage: {
     folder: "FNaF 1 Textures/Locations/Backstage/",
     files: [83, 205, 354, 358]
@@ -158,15 +181,33 @@ let imageGroups = {
     files: [67, 221, 226, 487, 546, 554]
   },
 
-  
-  // =====================================
-  // OFFICE IMAGE GROUPS
-  // =====================================
+  // NUMBERS & NIGHTS
 
-  office: {
-    folder: "FNaF 1 Textures/Office/Office Inside/",
-    files: [58, 126, 127, 225, 227, 304, 305]
+  CameraAndNight: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Camera and Nights/",
+    files: [42, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 189, 207, 208, 209, 251, 350, 
+      351, 352, 433, 443, 444, 445, 446, 447, 448, 449, 450, 453, 454, 471, 472, 473, 474, 475, 477, 481, 524, 
+      526, 530, 531, 532, 533, 534, 535, 537, 538, 541, 542, 572, 574, 576]
+  }, // 444 Five Nights at Freddy's 449 Continue, 448 NewGame
+
+  CustomNightAndRareScreens: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Custom Night and Rare Screens/",
+    files: [520, 525, 527, 528, 529, 536, 543, 544, 545, 548]
   },
+  
+  Numbers: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Numbers/",
+    files: [52, 81, 82, 84, 85, 86, 87, 123, 128, 146, 147, 148, 150, 151, 152, 153, 154, 158, 159, 178, 179, 180, 
+      181, 182, 183, 184, 185, 186, 187, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 238, 249, 
+      252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+      274, 275, 276, 277, 278, 328, 339, 341, 342, 343, 344, 345, 346, 347, 349, 353, 360, 361, 362, 363, 364, 365,
+      366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 
+      394, 395, 414, 416, 417, 418, 419, 421, 422, 423, 424, 425, 426, 427, 428, 429, 457, 458, 459, 460, 461, 462, 
+      463, 464, 465, 466, 467, 468, 469, 470, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569]
+  },
+  // OFFICE IMAGE GROUPS
+  
+
 
   officeDoorLeft: {
     folder: "FNaF 1 Textures/Office/Door & Lights/L. Door/",
@@ -200,8 +241,55 @@ let imageGroups = {
 
   officeMonitor: {
     folder: "FNaF 1 Textures/Office/Monitor/",
-    files: []
-  }
+    files: [46, 132, 133, 136, 137, 138, 139, 140, 141, 142, 144]
+  },
+
+  officeInside: {
+    folder: "FNaF 1 Textures/Office/Office Inside/",
+    files: [58, 126, 127, 225, 227, 304, 305]
+  },
+
+  officeOther: {
+    folder: "FNaF 1 Textures/Office/Other/",
+    files: [210, 522, 523, 539, 573]
+  },
+
+
+  // Main Menu
+
+
+  menuTitle: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Camera and Nights/",
+    files: [444]
+  },
+
+  menuContinue: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Camera and Nights/",
+    files: [449]
+  },
+
+  menuNewGame: {
+    folder: "FNaF 1 Textures/Numbers & Nights/Camera and Nights/",
+    files: [448]
+  },
+
+  menuFreddy: {
+    folder: "FNaF 1 Textures/Static & Menu/Menu/",
+    files: [431, 440, 441, 442]
+  },
+
+
+  // STATIC EFFECTS
+
+  staticDivided: {
+    folder: "FNaF 1 Textures/Static & Menu/Divided Static/",
+    files: [4, 6, 8, 9, 10, 21, 22, 25, 430, 434, 435, 436, 437, 438, 439]
+  },
+
+  staticFull: {
+    folder: "FNaF 1 Textures/Static & Menu/Full Static/",
+    files: [12, 13, 14, 15, 16, 17, 18, 20]
+  },
 
 };
 
@@ -403,20 +491,17 @@ function loadAllImages() {
 
 function drawPreview(img) {
 
-  let scale = min(
-    width / img.width,
-    height / img.height
+  let scaleFactor = min(
+    550 / img.width,
+    650 / img.height
   );
-
-  let newWidth = img.width * scale;
-  let newHeight = img.height * scale;
 
   image(
     img,
-    width / 2,
-    height / 2,
-    newWidth,
-    newHeight
+    width * 0.75,
+    height * 0.55,
+    img.width * scaleFactor,
+    img.height * scaleFactor
   );
 
 }
@@ -478,16 +563,13 @@ function setup() {
 
 function draw() {
 
-  background(220);
+  background(0);
 
   // Loading screen
-
   if (!imagesReady) {
 
-    fill(0);
-
+    fill(255);
     textAlign(CENTER, CENTER);
-
     textSize(30);
 
     text(
@@ -498,56 +580,68 @@ function draw() {
     );
 
     return;
-
   }
 
+  // Show Main Menu
+  drawMainMenu();
 
-  // Display Bonnie preview
+}
 
-  if (currentPreview) {
 
-    drawPreview(currentPreview);
 
-  } else {
+function drawMainMenu() {
 
-    fill(0);
+  background(0);
 
-    textAlign(CENTER, CENTER);
+  // TITLE
+  if (assets.menuTitle[0]) {
 
-    textSize(25);
-
-    text(
-      "No Preview Available",
-      width / 2,
-      height / 2
+    image(
+      assets.menuTitle[0],
+      width * 0.28,
+      height * 0.25,
+      450,
+      150
     );
 
   }
 
+  // CONTINUE
+  if (assets.menuContinue[0]) {
 
-  // Display loading statistics
+    image(
+      assets.menuContinue[0],
+      width * 0.28,
+      height * 0.55,
+      260,
+      60
+    );
 
-  fill(255);
+  }
 
-  textAlign(LEFT, TOP);
+  // NEW GAME
+  if (assets.menuNewGame[0]) {
 
-  textSize(16);
+    image(
+      assets.menuNewGame[0],
+      width * 0.28,
+      height * 0.68,
+      260,
+      60
+    );
 
-  text(
-    "Loaded: " + (finishedImages - failedImages) +
-    " / " + totalImages,
-    20,
-    20
-  );
+  }
 
-  text(
-    "Failed: " + failedImages,
-    20,
-    45
-  );
+  // FREDDY
+  let freddy = assets.menuFreddy[0];
+
+  if (freddy) {
+
+    drawPreview(freddy);
+
+  }
 
 }
-
 
 
 
