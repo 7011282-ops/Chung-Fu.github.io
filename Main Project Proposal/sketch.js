@@ -61,8 +61,8 @@ let assets = {
   menuFreddy: [],
 
   // Static Effects
-  staticDivided: [],
   staticFull: [],
+  staticDivided: [],
 
 };
 
@@ -93,6 +93,16 @@ let foxyFiles = [242, 243, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406
 let freddyLightsFiles = [307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 348];
 
 let freddyPeekabooFiles = [39, 485, 489, 490, 491, 493, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 521];
+
+// Freddy animation
+let freddyFrame = 0;
+let freddyTimer = 0;
+let freddySpeed = 500;
+
+// Static animation
+let staticFrame = null;
+let staticTimer = 0;
+let staticSpeed = 100;
 
 
 // Load images
@@ -290,6 +300,9 @@ let imageGroups = {
     folder: "FNaF 1 Textures/Static & Menu/Full Static/",
     files: [12, 13, 14, 15, 16, 17, 18, 20]
   },
+
+
+  
 
 };
 
@@ -489,22 +502,24 @@ function loadAllImages() {
 
 
 
+
+
 function drawPreview(img) {
 
-  let scaleFactor = min(
-    550 / img.width,
-    650 / img.height
-  );
+  if (!img) {
+    return;
+  }
 
   image(
     img,
-    width * 0.75,
-    height * 0.55,
-    img.width * scaleFactor,
-    img.height * scaleFactor
+    width * 0.76,
+    height * 0.53,
+    620,
+    680
   );
 
 }
+
 
 
 
@@ -534,7 +549,10 @@ function checkImages() {
     }
 
   }
-
+  console.log(
+    "Static Full Images:",
+    assets.staticFull.filter(Boolean).length
+  );
 }
 
 
@@ -561,31 +579,149 @@ function setup() {
 
 
 
+
+
+
 function draw() {
 
   background(0);
 
-  // Loading screen
   if (!imagesReady) {
-
     fill(255);
     textAlign(CENTER, CENTER);
     textSize(30);
-
-    text(
-      "Loading Images: " +
-      finishedImages + " / " + totalImages,
-      width / 2,
-      height / 2
-    );
-
+    text("Loading Images...", width / 2, height / 2);
     return;
   }
 
-  // Show Main Menu
-  drawMainMenu();
+  // 1. Background
+  drawMainMenuBackground();
+
+  // 2. Update Freddy animation
+  updateFreddyAnimation();
+
+  // 3. Draw Freddy
+  drawFreddyAnimation();
+
+  // 4. Update static
+  updateStaticAnimation();
+
+  // 5. Draw static
+  drawStaticNoise();
+
+  // 6. Draw text last
+  drawMenuText();
 
 }
+
+
+
+function drawMenuText(){
+
+  fill(255);
+  textAlign(LEFT, TOP);
+
+  textSize(42);
+  text("Five Nights", 80, 40);
+  text("at Freddy's", 80, 90);
+
+  textSize(32);
+  text("Continue", 100, 220);
+  text("New Game", 100, 280);
+}
+
+
+
+function updateFreddyAnimation() {
+
+  let availableFreddy = assets.menuFreddy.filter(Boolean);
+
+  if (availableFreddy.length === 0) {
+    return;
+  }
+
+  // Change image every 500 milliseconds
+  if (millis() - freddyTimer > freddySpeed) {
+
+    freddyFrame++;
+
+    // Restart animation after the last image
+    if (freddyFrame >= availableFreddy.length) {
+      freddyFrame = 0;
+    }
+
+    freddyTimer = millis();
+  }
+
+}
+
+function drawFreddyAnimation() {
+
+  let availableFreddy = assets.menuFreddy.filter(Boolean);
+
+  if (availableFreddy.length === 0) {
+    return;
+  }
+
+  // Make sure frame is within the available range
+  freddyFrame = freddyFrame % availableFreddy.length;
+
+  // Get current Freddy image
+  let freddy = availableFreddy[freddyFrame];
+
+  // Draw Freddy
+  if (freddy) {
+    drawPreview(freddy);
+  }
+
+}
+
+
+function updateStaticAnimation() {
+
+  let availableStatic = assets.staticFull.filter(Boolean);
+
+  if (availableStatic.length === 0) {
+    console.log("NO STATIC IMAGES LOADED!");
+    return;
+  }
+
+  // Change static image every 80 milliseconds
+  if (millis() - staticTimer > 80) {
+
+    staticFrame = random(availableStatic);
+
+    staticTimer = millis();
+  }
+
+}
+
+
+
+
+function drawStaticNoise() {
+
+  if (staticFrame) {
+
+    push();
+
+    // Make static more visible
+    tint(255, 180);
+
+    image(
+      staticFrame,
+      width / 2,
+      height / 2,
+      width,
+      height
+    );
+
+    pop();
+
+  }
+
+}
+
 
 
 
@@ -601,7 +737,7 @@ function drawMainMenu() {
       width * 0.28,
       height * 0.25,
       450,
-      150
+      250
     );
 
   }
@@ -632,16 +768,26 @@ function drawMainMenu() {
 
   }
 
-  // FREDDY
-  let freddy = assets.menuFreddy[0];
+  // FREDDY ANIMATION
+  let availableFreddy = assets.menuFreddy.filter(Boolean);
 
-  if (freddy) {
+  if (availableFreddy.length > 0) {
+
+    let freddy = availableFreddy[freddyFrame];
 
     drawPreview(freddy);
 
   }
 
 }
+
+
+function drawMainMenuBackground() {
+
+  background(0);
+
+}
+
 
 
 
