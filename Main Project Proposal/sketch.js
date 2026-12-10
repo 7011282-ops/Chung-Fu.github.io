@@ -5,58 +5,22 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-
-
-let cameraAssetPage = 0;
-
-// CAMERA SYSTEM
-
-let gameMode = "office";
-
-// Current selected camera
-let selectedCamera = "backstage";
-
-// Camera transition
-let cameraTransitioning = false;
-let cameraTransitionStart = 0;
-let cameraTransitionDuration = 450;
-let nextGameMode = "office";
-
-// Camera room information
-let cameraRooms = {
-  backstage: {
-    name: "BACKSTAGE",
-    group: "backstage"
-  },
-
-  diningHall: {
-    name: "DINING AREA",
-    group: "diningHall"
-  },
-
-  eastHall: {
-    name: "EAST HALL",
-    group: "eastHall"
-  },
-
-  eastHallCorner: {
-    name: "EAST HALL CORNER",
-    group: "eastHallCorner"
-  }
-};
-
+// Store all loaded images in a  object.
+// Each property contains an array of images.
 
 
 let assets = {
 
-  // Jumpscares
+  // key : Value, (Object)
+
+  // Jumpscare animation images
   bonnie: [],
   chica: [],
   foxy: [],
   freddyLights: [],
   freddyPeekaboo: [],
 
-  // Locations
+  // Security camera locations images
   backstage: [],
   diningHall: [],
   eastHallCorner: [],
@@ -90,19 +54,17 @@ let assets = {
   // UI
   static: [],
 
-  // Main Menu
+  // Main Menu images
   menuTitle: [],
   menuContinue: [],
   menuNewGame: [],
-
   menuFreddy: [],
 
-  // Static Effects
+  // Static Effects images
   staticFull: [],
   staticDivided: [],
 
 };
-
 
 
 
@@ -117,15 +79,14 @@ let staticTimer = 0;
 let staticSpeed = 100;
 
 
-
+// Store image paths and file numbers using nested objects.
 let imageGroups = {
 
-
-  // JUMPSCARES
-
-
+  // Bonnie image group
   bonnie: {
+    // Folder path containing Bonnie's images
     folder: "FNaF 1 Textures/Jumpscares/Bonnie/",
+    // Array containing the image file numbers
     files: [291, 293, 294, 295, 296, 297, 298, 299, 300, 301, 303]
   },
 
@@ -282,26 +243,27 @@ let imageGroups = {
     folder: "FNaF 1 Textures/Static & Menu/Full Static/",
     files: [12, 13, 14, 15, 16, 17, 18, 20]
   },
-
 };
 
 
 
 
+// Image loading variables
 let totalImages = 0;
 let finishedImages = 0;
 let failedImages = 0;
-
 let imagesReady = false;
 
-let currentPreview = null;
+// Game state
+let gameState = "loading";
 
 
 
+
+// Load all images from one image group
 function loadImageGroup(groupName) {
 
   let group = imageGroups[groupName];
-
   let folder = group.folder;
   let files = group.files;
 
@@ -310,387 +272,117 @@ function loadImageGroup(groupName) {
     let path = folder + files[i] + ".png";
 
     loadImage(
-
       path,
 
       function(img) {
-
         assets[groupName][i] = img;
-
         finishedImages++;
 
-        console.log("Loaded:", path);
-
         checkImages();
-
       },
 
       function(error) {
-
         assets[groupName][i] = null;
-
         finishedImages++;
         failedImages++;
 
-        console.error("Failed:", path);
+        console.log("Failed:", path);
 
         checkImages();
-
       }
-
     );
-
   }
-
 }
 
 
-
+// Load every image group
 function loadAllImages() {
 
   let groupNames = Object.keys(imageGroups);
 
-  // Calculate total before loading starts
-
-  totalImages = 0;
-
+  // Count the total number of images
   for (let name of groupNames) {
-
     totalImages += imageGroups[name].files.length;
-
   }
 
-  console.log("Total Images:", totalImages);
-
-  // Load every group
-
+  // Load each image group
   for (let name of groupNames) {
-
     loadImageGroup(name);
-
   }
-
-  // Handle empty image collections
 
   checkImages();
-
 }
 
 
 
-
-// Draw the character while maintaining its original aspect ratio
-function drawPreview(img) {
-  if (!img) {
-    return;
-  }
-
-  let scale = min(
-    width * 0.88 / img.width,
-    height * 0.98 / img.height
-  );
-
-  let newWidth = img.width * scale;
-  let newHeight = img.height * scale;
-
-  push();
-
-  imageMode(CENTER);
-  noTint();
-  drawingContext.globalAlpha = 1;
-
-  image(
-    img,
-    width - newWidth / 2,
-    height / 2,
-    newWidth,
-    newHeight
-  );
-
-  pop();
-}
-
-
-
-
-function drawOfficeTest() {
-
-  background(35);
-
-  fill(255);
-  textAlign(CENTER, CENTER);
-  textSize(40);
-
-  text("OFFICE", width/2, 100);
-
-  // Camera button
-  fill(80);
-  rect(width/2 - 100, height - 120, 200, 70);
-
-  fill(255);
-  textSize(25);
-  text("OPEN CAMERA", width/2, height - 85);
-}
-
-
-
-
-
+// Check if all images have finished loading
 function checkImages() {
 
-  if (finishedImages >= totalImages && !imagesReady) {
+  if (finishedImages === totalImages) {
 
     imagesReady = true;
-
-    console.log("ALL IMAGES FINISHED!");
+    gameState = "menu";
 
     console.log("Loaded:", finishedImages - failedImages);
-
     console.log("Failed:", failedImages);
-
-    // Choose a random Bonnie image for preview
-
-    let availableBonnie = assets.bonnie.filter(Boolean);
-
-    if (availableBonnie.length > 0) {
-
-      currentPreview = random(availableBonnie);
-
-    }
-
   }
-  console.log(
-    "Static Full Images:",
-    assets.staticFull.filter(Boolean).length
+}
+
+
+
+// Create the canvas and load images
+function setup() {
+  createCanvas(1280, 720);
+  imageMode(CORNER);
+
+  loadAllImages();
+}
+
+
+
+// Main game loop
+function draw() {
+  background(0);
+
+  if (gameState === "loading") {
+    drawLoadingScreen();
+  }
+
+  else if (gameState === "menu") {
+    drawMainMenu();
+  }
+}
+
+
+
+// Display the image loading progress
+function drawLoadingScreen() {
+
+  fill(255);
+  textSize(30);
+  textAlign(CENTER, CENTER);
+
+  text("Loading Images...", width / 2, height / 2);
+
+  text(
+    finishedImages + " / " + totalImages,
+    width / 2,
+    height / 2 + 50
   );
 }
 
 
 
-
-
-function setup() {
-
-  createCanvas(1280, 720);
-
-  imageMode(CENTER);
-
-  background(220);
-
-  loadAllImages();
-
-}
-
-
-
-
-function draw() {
-
-  background(0);
-
-  if (!imagesReady) {
-    fill(255);
-    textAlign(CENTER, CENTER);
-    textSize(30);
-    text("Loading Images...", width/2, height/2);
-    return;
-  }
-
-  // Update transition
-  if (cameraTransitioning) {
-    if (millis() - cameraTransitionStart >= cameraTransitionDuration) {
-      gameMode = nextGameMode;
-      cameraTransitioning = false;
-    }
-  }
-
-  // Draw current screen
-  if (gameMode === "office") {
-    drawOfficeTest();
-  }
-
-  else if (gameMode === "camera") {
-    drawCameraSystem();
-  }
-
-  // Draw transition effect last
-  if (cameraTransitioning) {
-    drawCameraStatic();
-  }
-}
-
-
-
-
-function drawMenuText(){
+// Display the main menu
+function drawMainMenu() {
 
   fill(255);
   textAlign(LEFT, TOP);
 
-  textSize(42);
-  text("Five Nights", 80, 40);
-  text("at Freddy's", 80, 90);
+  textSize(45);
+  text("Five Nights at Freddy's", 80, 80);
 
   textSize(32);
-  text("Continue", 100, 220);
-  text("New Game", 100, 280);
-}
-
-
-
-function updateFreddyAnimation() {
-
-  let availableFreddy = assets.menuFreddy.filter(Boolean);
-
-  if (availableFreddy.length === 0) {
-    return;
-  }
-
-  // Change image every 500 milliseconds
-  if (millis() - freddyTimer > freddySpeed) {
-
-    freddyFrame++;
-
-    // Restart animation after the last image
-    if (freddyFrame >= availableFreddy.length) {
-      freddyFrame = 0;
-    }
-
-    freddyTimer = millis();
-  }
+  text("New Game", 80, 250);
 
 }
-
-function drawFreddyAnimation() {
-
-  let availableFreddy = assets.menuFreddy.filter(Boolean);
-
-  if (availableFreddy.length === 0) {
-    return;
-  }
-
-  // Make sure frame is within the available range
-  freddyFrame = freddyFrame % availableFreddy.length;
-
-  // Get current Freddy image
-  let freddy = availableFreddy[freddyFrame];
-
-  // Draw Freddy
-  if (freddy) {
-    drawPreview(freddy);
-  }
-
-}
-
-
-function updateStaticAnimation() {
-
-  let availableStatic = assets.staticFull.filter(Boolean);
-
-  if (availableStatic.length === 0) {
-    console.log("NO STATIC IMAGES LOADED!");
-    return;
-  }
-
-  // Change static image every 80 milliseconds
-  if (millis() - staticTimer > 80) {
-
-    staticFrame = random(availableStatic);
-
-    staticTimer = millis();
-  }
-
-}
-
-
-
-
-function drawStaticNoise() {
-
-  if (staticFrame) {
-
-    push();
-
-    // Make static more visible
-    tint(255, 180);
-
-    image(
-      staticFrame,
-      width / 2,
-      height / 2,
-      width,
-      height
-    );
-
-    pop();
-
-  }
-
-}
-
-
-
-function drawMainMenu() {
-
-  background(0);
-
-  // TITLE
-  if (assets.menuTitle[0]) {
-
-    image(
-      assets.menuTitle[0],
-      width * 0.28,
-      height * 0.25,
-      450,
-      250
-    );
-
-  }
-
-  // CONTINUE
-  if (assets.menuContinue[0]) {
-
-    image(
-      assets.menuContinue[0],
-      width * 0.28,
-      height * 0.55,
-      260,
-      60
-    );
-
-  }
-
-  // NEW GAME
-  if (assets.menuNewGame[0]) {
-
-    image(
-      assets.menuNewGame[0],
-      width * 0.28,
-      height * 0.68,
-      260,
-      60
-    );
-
-  }
-
-  // FREDDY ANIMATION
-  let availableFreddy = assets.menuFreddy.filter(Boolean);
-
-  if (availableFreddy.length > 0) {
-
-    let freddy = availableFreddy[freddyFrame];
-
-    drawPreview(freddy);
-
-  }
-
-}
-
-
-function drawMainMenuBackground() {
-
-  background(0);
-
-}
-
-
