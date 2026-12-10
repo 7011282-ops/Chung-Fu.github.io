@@ -79,6 +79,8 @@ let staticTimer = 0;
 let staticSpeed = 100;
 
 
+
+
 // Store image paths and file numbers using nested objects.
 let imageGroups = {
 
@@ -197,6 +199,7 @@ let imageGroups = {
     files: [46, 132, 133, 136, 137, 138, 139, 140, 141, 142, 144]
   },
 
+  // Office Inside #126 common #58 leftleighton #127 rightleighton
   officeInside: {
     folder: "FNaF 1 Textures/Office/Office Inside/",
     files: [58, 126, 127, 225, 227, 304, 305]
@@ -254,8 +257,15 @@ let finishedImages = 0;
 let failedImages = 0;
 let imagesReady = false;
 
+
 // Game state
 let gameState = "loading";
+
+
+// Light on or off
+let leftleighton = false;
+let rightleighton = false;
+
 
 
 
@@ -351,6 +361,10 @@ function draw() {
   else if (gameState === "menu") {
     drawMainMenu();
   }
+
+  else if (gameState === 'office') {
+    drawOffice();
+  }
 }
 
 
@@ -384,5 +398,16 @@ function drawMainMenu() {
 
   textSize(32);
   text("New Game", 80, 250);
+  
+}
+
+
+
+let office = assets[officeInside][2];;
+function drawOffice(){
+  if(leftleighton === false && rightleighton === false){
+    image(office, 0,0);
+  }
+
 
 }
