@@ -47,6 +47,7 @@ let assets = {
   officeInside: [],
   officeOther: [],
   officeHalloweene: [],
+  officeFan: [],
 
   // Cameras
   cameras: [],
@@ -64,6 +65,8 @@ let assets = {
   staticFull: [],
   staticDivided: [],
 
+  // tinyblackrectangle
+  tinyblackrectangel: [],
 };
 
 
@@ -71,14 +74,20 @@ let assets = {
 // Freddy animation
 let freddyFrame = 0;
 let freddyTimer = 0;
-let freddySpeed = 500;
+let freddyCount = 0;
+
+// Fan animation
+let FanFrame = 0;
+let FanTimer = 0;
+let FanCount = 0;
 
 // Static animation
 let staticFrame = null;
 let staticTimer = 0;
 let staticSpeed = 100;
 
-
+// Audio
+let menuMusic;
 
 
 // Store image paths and file numbers using nested objects.
@@ -210,6 +219,11 @@ let imageGroups = {
     files: [210, 522, 523, 539, 573]
   },
 
+  officeFan: {
+    folder: "FNaF 1 Textures/Office/Fan/",
+    files: [57, 59, 60]
+  },
+
 
   // Main Menu
 
@@ -246,6 +260,12 @@ let imageGroups = {
     folder: "FNaF 1 Textures/Static & Menu/Full Static/",
     files: [12, 13, 14, 15, 16, 17, 18, 20]
   },
+
+  // Tiny black rectangel
+  tinyblackrectangel:{
+    folder: "FNaF 1 Textures/Other/Tiny black rectangle/",
+    files: [420]
+  }
 };
 
 
@@ -263,8 +283,8 @@ let gameState = "loading";
 
 
 // Light on or off
-let leftleighton = false;
-let rightleighton = false;
+let leftLightOn = false;
+let rightLightOn = false;
 
 
 
@@ -333,6 +353,7 @@ function checkImages() {
     imagesReady = true;
     gameState = "menu";
 
+
     console.log("Loaded:", finishedImages - failedImages);
     console.log("Failed:", failedImages);
   }
@@ -344,6 +365,10 @@ function checkImages() {
 function setup() {
   createCanvas(1280, 720);
   imageMode(CORNER);
+
+  menuMusic = new Audio("FNaF 1 Textures/sounds/ColdPresc B.wav");
+  menuMusic.loop = true;
+  menuMusic.volum = 0.5;
 
   loadAllImages();
 }
@@ -386,9 +411,40 @@ function drawLoadingScreen() {
 }
 
 
+let noiseFrame = 0;
+let noiseCount = 0;
+
+
 
 // Display the main menu
 function drawMainMenu() {
+
+  
+  // the problem is the freddy can't appear with noise Frame!!!
+
+  image(assets.menuFreddy[freddyFrame], 0, 0, width, height);
+  freddyCount ++;
+  if(freddyCount >= 30){
+    freddyFrame ++;
+    freddyCount = 0;
+  }
+
+  if(freddyFrame >= assets.menuFreddy.length){
+    freddyFrame = 0;
+  }
+  
+
+  image(assets.staticFull[noiseFrame], 0, 0, width, height);
+  noiseCount ++;
+  if(noiseCount >= 30){
+    noiseFrame ++;
+    noiseCount = 0;
+  }
+
+  if(noiseFrame >= assets.staticFull.length){
+    noiseFrame = 0;
+  }
+
 
   fill(255);
   textAlign(LEFT, TOP);
@@ -399,15 +455,83 @@ function drawMainMenu() {
   textSize(32);
   text("New Game", 80, 250);
   
+  
+
+
+
+
+  if(isMouseinside(80,250,200,50)){
+    text(">>", 25, 250);
+  }
+
+}
+
+
+let officex = 0;
+let officeX = 0;
+
+
+function drawOffice(){
+
+  let office = assets.officeInside[1];
+
+  // image(assets.officeFan[FanFrame], 700, 200);
+  // FanCount ++;
+  // if(FanCount >= 2){
+  //   FanFrame ++;
+  //   FanCount = 0;
+  // }
+
+  // if(FanFrame >= assets.officeFan.length){
+  //   FanFrame = 0;
+  // }
+
+
+  if(mouseX >= 0 && mouseX <= 50){
+    officex += 10;
+  }
+
+  if(officex >= 100){
+    officex = 100;
+  }
+
+  if(mouseX >= width*0.9 && mouseX <= width){
+    officex -= 10;
+  }
+
+  if(officeX <= -100){
+    officeX = width + 100; 
+  }
+
+  if(leftLightOn === false && rightLightOn === false){
+    image(office, officex, 0, width, height);
+    image(assets.tinyblackrectangel[0], officex, height*0.9);
+  }
+
+
 }
 
 
 
-let office = assets[officeInside][2];;
-function drawOffice(){
-  if(leftleighton === false && rightleighton === false){
-    image(office, 0,0);
+function mousePressed(){
+  if(gameState === 'menu'){
+
+    if(isMouseinside(80, 250, 200, 50)){
+
+      // When player click NewGame pause the menuMusic
+      menuMusic.pause();
+      gameState = 'office';
+    }
+    else {
+      // If player are not click NewGame play the menuMusic
+      menuMusic.play();
+    }
   }
 
 
+}
+
+
+function isMouseinside(x, y, w, h){
+  return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
 }
