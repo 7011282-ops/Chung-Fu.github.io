@@ -262,10 +262,11 @@ let imageGroups = {
   },
 
   // Tiny black rectangel
-  tinyblackrectangel:{
-    folder: "FNaF 1 Textures/Other/Tiny black rectangle/",
-    files: [420]
-  }
+  // tinyblackrectangel:{
+  //   folder: "FNaF 1 Textures/Other/Tiny black rectangle/",
+  //   files: [420]
+  // },
+
 };
 
 
@@ -388,6 +389,7 @@ function draw() {
   }
 
   else if (gameState === 'office') {
+    // officex = map(officex, 0, width, 0, mouseX);
     drawOffice();
   }
 }
@@ -466,46 +468,49 @@ function drawMainMenu() {
 
 }
 
-
 let officex = 0;
-let officeX = 0;
+let horizontal = 0;
 
 
 function drawOffice(){
 
   let office = assets.officeInside[1];
 
-  // image(assets.officeFan[FanFrame], 700, 200);
-  // FanCount ++;
-  // if(FanCount >= 2){
-  //   FanFrame ++;
-  //   FanCount = 0;
-  // }
-
-  // if(FanFrame >= assets.officeFan.length){
-  //   FanFrame = 0;
-  // }
-
-
-  if(mouseX >= 0 && mouseX <= 50){
-    officex += 10;
+  
+  if(mouseX <= 150){
+    officex += 5;
+    if(officex >= 100){
+      officex = 100;
+    }
   }
 
-  if(officex >= 100){
-    officex = 100;
+  else if(mouseX >= width-150){
+    officex -= 5;
+    if(officex <= -100){
+      officex = -100;
+    }
+  }
+  else {
+    if(officex < 0){
+      officex += 5;
+      if(officex >= 0){
+        officex = 0;
+      }
+    }
+    else{
+      officex -= 5;
+      if(officex <= 0){
+        officex = 0;
+      }
+    }
   }
 
-  if(mouseX >= width*0.9 && mouseX <= width){
-    officex -= 10;
-  }
+  
 
-  if(officeX <= -100){
-    officeX = width + 100; 
-  }
 
   if(leftLightOn === false && rightLightOn === false){
     image(office, officex, 0, width, height);
-    image(assets.tinyblackrectangel[0], officex, height*0.9);
+    // image(assets.tinyblackrectangel[0], officex, height*0.9);
   }
 
 
