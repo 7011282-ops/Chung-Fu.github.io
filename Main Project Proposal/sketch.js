@@ -67,6 +67,7 @@ let assets = {
 
   // tinyblackrectangle
   tinyblackrectangel: [],
+
 };
 
 
@@ -262,10 +263,10 @@ let imageGroups = {
   },
 
   // Tiny black rectangel
-  // tinyblackrectangel:{
-  //   folder: "FNaF 1 Textures/Other/Tiny black rectangle/",
-  //   files: [420]
-  // },
+  tinyblackrectangel:{
+    folder: "FNaF 1 Textures/Other/",
+    files: [420]
+  },
 
 };
 
@@ -470,7 +471,7 @@ function drawMainMenu() {
 
 let officex = 0;
 let horizontal = 0;
-
+let incamera = 'false';
 
 function drawOffice(){
 
@@ -510,7 +511,7 @@ function drawOffice(){
 
   if(leftLightOn === false && rightLightOn === false){
     image(office, officex, 0, width, height);
-    // image(assets.tinyblackrectangel[0], officex, height*0.9);
+    image(assets.tinyblackrectangel[0], officex + 350, height*0.9);
   }
 
 
@@ -533,10 +534,60 @@ function mousePressed(){
     }
   }
 
+  if(gameState === 'office'){
+    if(isMouseinside(width*0.35, height*0.9, 200, 100)){
 
+      gameState = 'animation';
+      if(incamera === 'false'){
+        animationcram();
+        incamera = 'true';
+      }
+      // When player click NewGame pause the menuMusic
+      // menuMusic.pause();
+      else{
+        animationcram();
+        incamera = 'false';
+      }
+      gameState = 'office';
+    }
+  }
 }
+
+
 
 
 function isMouseinside(x, y, w, h){
   return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+}
+
+
+let cramCount = 0;
+let cramFrame = 0;
+let speed = 0.05;
+
+function animationcram(){
+  if(incamera === 'false'){
+    for(let i = 0; i < 9; i++){
+      image(assets.officeMonitor[i], 0, 0, width, height);
+      for(let x = speed; x >= 100; x++){
+        frameRate(30);
+        let deltaX = speed * deltaTime;
+        x += deltaX;
+        console.log('workking1');
+      }
+      x = 0;
+    }
+  }
+  else{
+    for(let i = 9; i > 0; i--){
+      image(assets.officeMonitor[i], 0, 0, width, height);
+      for(let x = speed; x >= 1000; x++){
+        frameRate(30);
+        let deltaX = speed * deltaTime;
+        x += deltaX;
+        console.log('workking2');
+      }
+      x = 0;
+    }
+  }
 }
