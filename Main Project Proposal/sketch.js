@@ -511,7 +511,7 @@ function drawOffice(){
 
   if(leftLightOn === false && rightLightOn === false){
     image(office, officex, 0, width, height);
-    image(assets.tinyblackrectangel[0], officex + 350, height*0.9);
+    image(assets.tinyblackrectangel[0], 350, height*0.9);
   }
 
 
