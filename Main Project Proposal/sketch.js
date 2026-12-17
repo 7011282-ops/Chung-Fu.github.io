@@ -293,7 +293,7 @@ let rightLightOn = false;
 
 
 // Load all images from one image group
-function loadImageGroup(groupName) {
+async function loadImageGroup(groupName) {
 
   let group = imageGroups[groupName];
   let folder = group.folder;
@@ -327,6 +327,8 @@ function loadImageGroup(groupName) {
 }
 
 
+
+
 // Load every image group
 function loadAllImages() {
 
@@ -347,6 +349,8 @@ function loadAllImages() {
 
 
 
+
+
 // Check if all images have finished loading
 function checkImages() {
 
@@ -360,6 +364,8 @@ function checkImages() {
     console.log("Failed:", failedImages);
   }
 }
+
+
 
 
 
@@ -377,9 +383,12 @@ function setup() {
 
 
 
+
+
 // Main game loop
 function draw() {
   background(0);
+  // gameState = 'a';
 
   if (gameState === "loading") {
     drawLoadingScreen();
@@ -392,6 +401,11 @@ function draw() {
   else if (gameState === 'office') {
     // officex = map(officex, 0, width, 0, mouseX);
     drawOffice();
+  }
+
+  
+  else if(gameState === 'animation'){
+    animationcram();
   }
 }
 
@@ -535,21 +549,22 @@ function mousePressed(){
   }
 
   if(gameState === 'office'){
-    if(isMouseinside(width*0.35, height*0.9, 200, 100)){
+    if(isMouseinside(width*0.35, height*0.9, 500, 100)){
 
+      console.log('666');
       gameState = 'animation';
-      if(incamera === 'false'){
-        animationcram();
-        incamera = 'true';
-      }
-      // When player click NewGame pause the menuMusic
-      // menuMusic.pause();
-      else{
-        animationcram();
-        incamera = 'false';
-      }
-      gameState = 'office';
+      // if(incamera === 'false'){
+      //   animationcram();
+      //   incamera = 'true';
+      // }
+      // // When player click NewGame pause the menuMusic
+      // // menuMusic.pause();
+      // else{
+      //   animationcram();
+      //   incamera = 'false';
+      // }
     }
+    // gameState = 'office';
   }
 }
 
@@ -561,33 +576,66 @@ function isMouseinside(x, y, w, h){
 }
 
 
+
+function drawbutton(){
+  
+}
+
+
+
 let cramCount = 0;
 let cramFrame = 0;
-let speed = 0.05;
+let startTime = 0;
+
+
+
+
 
 function animationcram(){
-  if(incamera === 'false'){
-    for(let i = 0; i < 9; i++){
-      image(assets.officeMonitor[i], 0, 0, width, height);
-      for(let x = speed; x >= 100; x++){
-        frameRate(30);
-        let deltaX = speed * deltaTime;
-        x += deltaX;
-        console.log('workking1');
-      }
-      x = 0;
-    }
-  }
-  else{
-    for(let i = 9; i > 0; i--){
-      image(assets.officeMonitor[i], 0, 0, width, height);
-      for(let x = speed; x >= 1000; x++){
-        frameRate(30);
-        let deltaX = speed * deltaTime;
-        x += deltaX;
-        console.log('workking2');
-      }
-      x = 0;
-    }
+  let n = millis();
+  let b = 0;
+  for(b = 0; b < 9;){
+    image(assets.officeMonitor[2], 0, 0, width, height);
+    // console.log('work');
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+// function animationcram(){
+//   if(incamera === 'false'){
+//     for(let i = 0; i < 9; i++){
+//       image(assets.officeMonitor[i], 0, 0, width, height);
+//       if(millis() - startTime >= 1000){
+//         startTime = millis();
+//         console.log('777');
+//       }
+//     }
+//   }
+//   else{
+//     for(let i = 9; i > 0; i--){
+//       image(assets.officeMonitor[i], 0, 0, width, height);
+//       for(let x = speed; x >= 1000; x++){
+//         frameRate(30);
+//         let deltaX = speed * deltaTime;
+//         x += deltaX;
+//         console.log('workking2');
+//       }
+//       x = 0;
+//     }
+//   }
+// }
+
+
+
+// function drawnothing(){
+//   console.log('nothing');
+// }
