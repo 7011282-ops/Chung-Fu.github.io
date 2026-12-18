@@ -72,10 +72,7 @@ let assets = {
 
 
 
-// Freddy animation
-let freddyFrame = 0;
-let freddyTimer = 0;
-let freddyCount = 0;
+
 
 // Fan animation
 let FanFrame = 0;
@@ -428,10 +425,14 @@ function drawLoadingScreen() {
 }
 
 
+
+// Freddy animation
+let freddyFrame = 0;
+let freddyCount = 0;
+
+
 let noiseFrame = 0;
 let noiseCount = 0;
-
-
 
 // Display the main menu
 function drawMainMenu() {
@@ -541,6 +542,7 @@ function mousePressed(){
       // When player click NewGame pause the menuMusic
       menuMusic.pause();
       gameState = 'office';
+      // menuMusic = new Audio("FNaF 1 Textures/sounds/ColdPresc B.wav");     
     }
     else {
       // If player are not click NewGame play the menuMusic
@@ -554,17 +556,18 @@ function mousePressed(){
       console.log('666');
       gameState = 'animation';
       // if(incamera === 'false'){
-      //   animationcram();
       //   incamera = 'true';
       // }
       // // When player click NewGame pause the menuMusic
       // // menuMusic.pause();
       // else{
-      //   animationcram();
       //   incamera = 'false';
       // }
     }
     // gameState = 'office';
+    // if(incamera === 'false'){
+    //   incamera = 'true';
+    // }
   }
 }
 
@@ -591,14 +594,64 @@ let startTime = 0;
 
 
 
+
+
+// Freddy animation
+let ScreensFrame = 0;
+let ScreensCount = 0;
+
+
+
 function animationcram(){
-  let n = millis();
-  let b = 0;
-  for(b = 0; b < 9;){
-    image(assets.officeMonitor[2], 0, 0, width, height);
-    // console.log('work');
+  console.log(ScreensFrame, ScreensCount, incamera);
+  if(incamera === 'false'){
+    image(assets.officeMonitor[ScreensFrame], 0, 0, width, height);
+    ScreensCount ++;
+    if(ScreensCount >= 5){
+      ScreensFrame ++;
+      ScreensCount = 0;
+    }
+
+    if(ScreensFrame >= assets.officeMonitor.length){
+      ScreensFrame = 7;
+    }
   }
+  else if(incamera === 'true'){
+    image(assets.officeMonitor[ScreensFrame], 0, 0, width, height);
+    ScreensCount ++;
+    if(ScreensCount >= 5){
+      ScreensFrame --;
+      ScreensCount = 0;
+    }
+
+    if(ScreensFrame <= 0){
+      ScreensFrame = 0;
+    }
+  }
+
+  if(ScreensFrame === 8){
+    gameState = 'office';
+    incamera = 'true';
+    ScreensFrame = 7;
+  }
+  if(ScreensFrame === 0 && incamera === 'true'){
+    gameState = 'office';
+    incamera = 'false';
+  }
+  // else if(ScreensFrame === 0){
+  //   gameState = 'office';
+  // }
 }
+
+
+// function animationcram(){
+//   let n = millis();
+//   let b = 0;
+//   for(b = 0; b < 9;){
+//     image(assets.officeMonitor[2], 0, 0, width, height);
+//     // console.log('work');
+//   }
+// }
 
 
 
