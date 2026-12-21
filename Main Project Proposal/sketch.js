@@ -68,6 +68,7 @@ let assets = {
   // tinyblackrectangle
   tinyblackrectangel: [],
 
+  showStage: [],
 };
 
 
@@ -265,6 +266,10 @@ let imageGroups = {
     files: [420]
   },
 
+  showStage: {
+    folder: "FNaF 1 Textures/Locations/Show Stage/",
+    files: [19]
+  },
 };
 
 
@@ -364,6 +369,8 @@ function checkImages() {
 
 
 
+let cameraSound;
+
 
 
 // Create the canvas and load images
@@ -371,9 +378,12 @@ function setup() {
   createCanvas(1280, 720);
   imageMode(CORNER);
 
-  menuMusic = new Audio("FNaF 1 Textures/sounds/ColdPresc B.wav");
+  menuMusic = new Audio("FNaF 1 Textures/sounds/darkness music.wav");
   menuMusic.loop = true;
-  menuMusic.volum = 0.5;
+  menuMusic.volume = 0.5;
+
+  cameraSound = new Audio("FNaF 1 Textures/sounds/blip3.wav");
+  cameraSound.volume = 0.5;
 
   loadAllImages();
 }
@@ -383,26 +393,37 @@ function setup() {
 
 
 // Main game loop
+// Main game loop
 function draw() {
   background(0);
-  // gameState = 'a';
 
-  if (gameState === "loading") {
+  if(gameState === "loading"){
     drawLoadingScreen();
   }
 
-  else if (gameState === "menu") {
+  else if(gameState === "menu"){
     drawMainMenu();
   }
 
-  else if (gameState === 'office') {
-    // officex = map(officex, 0, width, 0, mouseX);
+  else if(gameState === "office"){
     drawOffice();
   }
 
-  
-  else if(gameState === 'animation'){
+  else if(gameState === "animation"){
     animationcram();
+  }
+
+  // Display the security camera
+  else if(gameState === "camera"){
+    drawCamera();
+  }
+
+  // Keep the camera button visible
+  if(gameState === "office" ||
+     gameState === "camera" ||
+     gameState === "animation"){
+
+    drawbutton();
   }
 }
 
@@ -437,33 +458,21 @@ let noiseCount = 0;
 // Display the main menu
 function drawMainMenu() {
 
-  
-  // the problem is the freddy can't appear with noise Frame!!!
-
+  // Freddy animation
   image(assets.menuFreddy[freddyFrame], 0, 0, width, height);
-  freddyCount ++;
+
+  freddyCount++;
+
   if(freddyCount >= 30){
-    freddyFrame ++;
+    freddyFrame++;
     freddyCount = 0;
   }
 
   if(freddyFrame >= assets.menuFreddy.length){
     freddyFrame = 0;
   }
-  
 
-  image(assets.staticFull[noiseFrame], 0, 0, width, height);
-  noiseCount ++;
-  if(noiseCount >= 30){
-    noiseFrame ++;
-    noiseCount = 0;
-  }
-
-  if(noiseFrame >= assets.staticFull.length){
-    noiseFrame = 0;
-  }
-
-
+  // Display menu text
   fill(255);
   textAlign(LEFT, TOP);
 
@@ -472,17 +481,37 @@ function drawMainMenu() {
 
   textSize(32);
   text("New Game", 80, 250);
-  
-  
 
-
-
-
-  if(isMouseinside(80,250,200,50)){
+  if(isMouseinside(80, 250, 200, 50)){
     text(">>", 25, 250);
   }
-
 }
+
+
+
+
+
+  // // Noise animation
+  // blendMode(SCREEN);
+
+  // image(assets.staticFull[noiseFrame], 0, 0, width, height);
+
+  // blendMode(BLEND);
+
+  // noiseCount++;
+
+  // if(noiseCount >= 5){
+  //   noiseFrame++;
+  //   noiseCount = 0;
+  // }
+
+  // if(noiseFrame >= assets.staticFull.length){
+  //   noiseFrame = 0;
+  // }
+
+
+
+
 
 let officex = 0;
 let horizontal = 0;
@@ -526,7 +555,7 @@ function drawOffice(){
 
   if(leftLightOn === false && rightLightOn === false){
     image(office, officex, 0, width, height);
-    image(assets.tinyblackrectangel[0], 350, height*0.9);
+    
   }
 
 
@@ -550,25 +579,25 @@ function mousePressed(){
     }
   }
 
-  if(gameState === 'office'){
-    if(isMouseinside(width*0.35, height*0.9, 500, 100)){
+  else if(gameState === 'office' || gameState === 'camera'){
 
-      console.log('666');
+    if(isMouseinside(350, height*0.9, 500, 72)){
+
+      // Play the camera sound
+      cameraSound.currentTime = 0;
+      cameraSound.play();
+
+      // Start the camera animation
       gameState = 'animation';
-      // if(incamera === 'false'){
-      //   incamera = 'true';
-      // }
-      // // When player click NewGame pause the menuMusic
-      // // menuMusic.pause();
-      // else{
-      //   incamera = 'false';
-      // }
     }
-    // gameState = 'office';
-    // if(incamera === 'false'){
-    //   incamera = 'true';
-    // }
   }
+  // if(gameState === 'office'){
+  //   if(isMouseinside(width*0.35, height*0.9, 500, 100)){
+
+  //     console.log('666');
+  //     gameState = 'animation';
+  //   }
+  // }
 }
 
 
@@ -581,7 +610,7 @@ function isMouseinside(x, y, w, h){
 
 
 function drawbutton(){
-  
+  image(assets.tinyblackrectangel[0], 350, height*0.9, 500, 72);
 }
 
 
@@ -607,7 +636,7 @@ function animationcram(){
   if(incamera === 'false'){
     image(assets.officeMonitor[ScreensFrame], 0, 0, width, height);
     ScreensCount ++;
-    if(ScreensCount >= 5){
+    if(ScreensCount >= 3){
       ScreensFrame ++;
       ScreensCount = 0;
     }
@@ -619,7 +648,7 @@ function animationcram(){
   else if(incamera === 'true'){
     image(assets.officeMonitor[ScreensFrame], 0, 0, width, height);
     ScreensCount ++;
-    if(ScreensCount >= 5){
+    if(ScreensCount >= 3){
       ScreensFrame --;
       ScreensCount = 0;
     }
@@ -630,11 +659,11 @@ function animationcram(){
   }
 
   if(ScreensFrame === 8){
-    gameState = 'office';
+    gameState = 'camera';
     incamera = 'true';
     ScreensFrame = 7;
   }
-  if(ScreensFrame === 0 && incamera === 'true'){
+  if(ScreensFrame === 0  && incamera === 'true'){
     gameState = 'office';
     incamera = 'false';
   }
@@ -644,6 +673,45 @@ function animationcram(){
 }
 
 
+
+let noiseOn = false;
+let noiseDuration = 0;
+
+
+// Display the security camera
+function drawCamera(){
+
+  // Display the show stage
+  image(assets.showStage[0], 0, 0, width, height);
+
+  // Display noise when animatronics move
+  if(noiseOn === true){
+
+    drawNoise();
+    noiseDuration++;
+
+    if(noiseDuration >= 60){
+      noiseOn = false;
+      noiseDuration = 0;
+    }
+  }
+}
+
+
+
+
+function drawNoise(){
+
+  image(assets.staticFull[noiseFrame], 0, 0, width, height);
+  noiseCount ++;
+  if(noiseCount >= 5){
+    noiseFrame ++;
+    noiseCount = 0;
+  }
+  if(noiseFrame >= assets.staticFull.length){
+    noiseFrame = 0;
+  }
+}
 // function animationcram(){
 //   let n = millis();
 //   let b = 0;
