@@ -25,6 +25,11 @@ let assets = {
   diningHall: [],
   eastHallCorner: [],
   eastHall: [],
+  pirateCove: [],
+  westHall: [],
+  westHallCorner: [],
+  supplyCloset: [],
+  restrooms: [],
 
   // Numbers & Nights
   CameraAndNight: [],
@@ -142,6 +147,30 @@ let imageGroups = {
   eastHall: {
     folder: "FNaF 1 Textures/Locations/East Hall/",
     files: [67, 221, 226, 487, 546, 554]
+  },
+  pirateCove: {
+    folder: "FNaF 1 Textures/Locations/Pirate Cove/",
+    files: [66, 211, 240, 338, 553]
+  },
+
+  westHall: {
+    folder: "FNaF 1 Textures/Locations/West Hall/",
+    files: [43, 44, 206, 241, 244, 245, 246, 247, 248, 250, 280, 282, 283, 284, 285, 286, 287, 288, 289, 290, 292, 302, 306, 327, 329, 330, 331, 332, 333, 334, 335, 336, 337, 340]
+  },
+
+  westHallCorner: {
+    folder: "FNaF 1 Textures/Locations/W. Hall Corner/",
+    files: [0, 188, 478, 479, 540, 571]
+  },
+
+  supplyCloset: {
+    folder: "FNaF 1 Textures/Locations/Supply Closet/",
+    files: [62, 190]
+  },
+
+  restrooms: {
+    folder: "FNaF 1 Textures/Locations/Restrooms/",
+    files: [41, 217, 219, 494]
   },
 
   // NUMBERS & NIGHTS
@@ -268,7 +297,7 @@ let imageGroups = {
 
   showStage: {
     folder: "FNaF 1 Textures/Locations/Show Stage/",
-    files: [19]
+    files: [19, 2, 68, 223, 224, 355, 484]
   },
 };
 
@@ -370,8 +399,9 @@ function checkImages() {
 
 
 let cameraSound;
-
-
+let cameraSound_putdown
+let cameraturn;
+let officeSound;
 
 // Create the canvas and load images
 function setup() {
@@ -384,6 +414,16 @@ function setup() {
 
   cameraSound = new Audio("FNaF 1 Textures/sounds/blip3.wav");
   cameraSound.volume = 0.5;
+
+  cameraSound_putdown = new Audio("FNaF 1 Textures/sounds/put down.wav");
+  cameraSound_putdown.volume = 0.5;
+
+  cameraturn = new Audio("FNaF 1 Textures/sounds/MiniDV_Tape_Eject_1.wav");
+  cameraturn.volume = 0.5;
+
+  officeSound = new Audio("FNaF 1 Textures/sounds/Buzz_Fan_Florescent2.wav");
+  officeSound.volume = 0.2;
+  officeSound.loop = true;
 
   loadAllImages();
 }
@@ -488,31 +528,6 @@ function drawMainMenu() {
 }
 
 
-
-
-
-  // // Noise animation
-  // blendMode(SCREEN);
-
-  // image(assets.staticFull[noiseFrame], 0, 0, width, height);
-
-  // blendMode(BLEND);
-
-  // noiseCount++;
-
-  // if(noiseCount >= 5){
-  //   noiseFrame++;
-  //   noiseCount = 0;
-  // }
-
-  // if(noiseFrame >= assets.staticFull.length){
-  //   noiseFrame = 0;
-  // }
-
-
-
-
-
 let officex = 0;
 let horizontal = 0;
 let incamera = 'false';
@@ -570,6 +585,7 @@ function mousePressed(){
 
       // When player click NewGame pause the menuMusic
       menuMusic.pause();
+      officeSound.play();
       gameState = 'office';
       // menuMusic = new Audio("FNaF 1 Textures/sounds/ColdPresc B.wav");     
     }
@@ -581,8 +597,13 @@ function mousePressed(){
 
   else if(gameState === 'office' || gameState === 'camera'){
 
-    if(isMouseinside(350, height*0.9, 500, 72)){
+    if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'false'){
+     
+      // Pause all other sounds
 
+      cameraturn.pause();
+      officeSound.pause();
+      
       // Play the camera sound
       cameraSound.currentTime = 0;
       cameraSound.play();
@@ -590,14 +611,63 @@ function mousePressed(){
       // Start the camera animation
       gameState = 'animation';
     }
-  }
-  // if(gameState === 'office'){
-  //   if(isMouseinside(width*0.35, height*0.9, 500, 100)){
+    else if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'true'){
 
-  //     console.log('666');
-  //     gameState = 'animation';
-  //   }
-  // }
+      // Pause all other sounds
+      cameraSound.pause();
+      cameraturn.pause();
+
+      // Play the camera sound
+      cameraSound_putdown.currentTime = 0;
+      cameraSound_putdown.play();
+
+      // Start the camera animation
+      gameState = 'animation';
+    }
+    else if(gameState === 'camera'){
+
+    let mapX = width - 420;
+    let mapY = height - 420;
+
+    if(isMouseinside(mapX+149, mapY+40, 60, 40)){//6
+      currentCamera = "showStage";
+    }
+
+    else if(isMouseinside(mapX+145, mapY+120, 60, 40)){//7
+      currentCamera = "diningHall";
+    }
+
+    else if(isMouseinside(mapX, mapY+92, 60, 40)){//10
+      currentCamera = "backstage";
+    }
+
+    else if(isMouseinside(mapX+201, mapY+240, 60, 40)){//5
+      currentCamera = "eastHall";
+    }
+
+    else if(isMouseinside(mapX+201, mapY+321, 60, 40)){//9
+      currentCamera = "eastHallCorner";
+    }
+    else if(isMouseinside(mapX+60, mapY+155, 60, 40)){//13
+      currentCamera = "pirateCove";
+    }
+    else if(isMouseinside(mapX+110, mapY+270, 60, 40)){//8
+      currentCamera = "westHall";
+    }
+    else if(isMouseinside(mapX+110, mapY+310, 60, 40)){//1
+      currentCamera = "westHallCorner";
+    }
+    else if(isMouseinside(mapX+28, mapY+251, 60, 40)){//4
+      currentCamera = "supplyCloset";
+    }
+    else if(isMouseinside(mapX+311, mapY+235, 60, 40)){//11
+      currentCamera = "kitchen";
+    }
+    else if(isMouseinside(mapX+319, mapY+105, 60, 40)){//12
+      currentCamera = "restrooms";
+    }
+    }
+  }
 }
 
 
@@ -610,7 +680,11 @@ function isMouseinside(x, y, w, h){
 
 
 function drawbutton(){
+  blendMode(SCREEN);
+
   image(assets.tinyblackrectangel[0], 350, height*0.9, 500, 72);
+
+  blendMode(BLEND);
 }
 
 
@@ -662,10 +736,15 @@ function animationcram(){
     gameState = 'camera';
     incamera = 'true';
     ScreensFrame = 7;
+
+    cameraturn.currentTime = 0;
+    cameraturn.play();
   }
   if(ScreensFrame === 0  && incamera === 'true'){
     gameState = 'office';
     incamera = 'false';
+
+    officeSound.play();
   }
   // else if(ScreensFrame === 0){
   //   gameState = 'office';
@@ -678,23 +757,75 @@ let noiseOn = false;
 let noiseDuration = 0;
 
 
+let cameraX = 0;
+let cameraSpeed = -1;
+let currentCamera = "showStage";
+
+function drawCameraButtons(){
+
+  let mapX = width - 420;
+  let mapY = height - 420;
+
+  drawCamButton(6, mapX+149, mapY+40, "showStage");
+  drawCamButton(7, mapX+145, mapY+120, "diningHall");
+  drawCamButton(13, mapX+60, mapY+155, "pirateCove");
+  drawCamButton(8, mapX+110, mapY+270, "westHall"); 
+  drawCamButton(1, mapX+110, mapY+310, "westHallCorner");
+  drawCamButton(4, mapX+28, mapY+251, "supplyCloset");
+  drawCamButton(10, mapX, mapY+92, "backstage");
+  drawCamButton(5, mapX+201, mapY+240, "eastHall");
+  drawCamButton(9, mapX+201, mapY+321, "eastHallCorner");
+  drawCamButton(11, mapX+311, mapY+235, "kitchen");  
+  drawCamButton(12, mapX+319, mapY+105, "restrooms");      
+
+}
+
+
+function drawCamButton(img, x, y, location){
+
+  if(currentCamera === location){
+    image(assets.CameraAndNight[2], x, y, 60, 40);
+  }
+  else{
+    image(assets.CameraAndNight[3], x, y, 60, 40);
+  }
+  image(assets.CameraAndNight[img], x+14, y+7, 31, 25);
+}
+
+
+
+
 // Display the security camera
 function drawCamera(){
 
-  // Display the show stage
-  image(assets.showStage[0], 0, 0, width, height);
+  // Move the camera
+  cameraX += cameraSpeed;
 
-  // Display noise when animatronics move
-  if(noiseOn === true){
-
-    drawNoise();
-    noiseDuration++;
-
-    if(noiseDuration >= 60){
-      noiseOn = false;
-      noiseDuration = 0;
-    }
+  // Change direction
+  if(cameraX >= 0){
+    cameraSpeed = -1;
   }
+
+  if(cameraX <= -200){
+    cameraSpeed = 1;
+  }
+
+  // Display the current camera
+  if(assets[currentCamera]){
+    image(assets[currentCamera][0], cameraX, 0, width+200, height);
+  }
+  else{
+    background(0);
+  }
+
+  // Display the camera map
+  blendMode(SCREEN);
+
+  image(assets.officeMap[0], width-420, height-420, 400, 400);
+
+  blendMode(BLEND);
+
+  drawCameraButtons();
 }
 
 
@@ -712,51 +843,3 @@ function drawNoise(){
     noiseFrame = 0;
   }
 }
-// function animationcram(){
-//   let n = millis();
-//   let b = 0;
-//   for(b = 0; b < 9;){
-//     image(assets.officeMonitor[2], 0, 0, width, height);
-//     // console.log('work');
-//   }
-// }
-
-
-
-
-
-
-
-
-
-
-
-// function animationcram(){
-//   if(incamera === 'false'){
-//     for(let i = 0; i < 9; i++){
-//       image(assets.officeMonitor[i], 0, 0, width, height);
-//       if(millis() - startTime >= 1000){
-//         startTime = millis();
-//         console.log('777');
-//       }
-//     }
-//   }
-//   else{
-//     for(let i = 9; i > 0; i--){
-//       image(assets.officeMonitor[i], 0, 0, width, height);
-//       for(let x = speed; x >= 1000; x++){
-//         frameRate(30);
-//         let deltaX = speed * deltaTime;
-//         x += deltaX;
-//         console.log('workking2');
-//       }
-//       x = 0;
-//     }
-//   }
-// }
-
-
-
-// function drawnothing(){
-//   console.log('nothing');
-// }
