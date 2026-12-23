@@ -77,13 +77,32 @@ let assets = {
 };
 
 
-
-
-
 // Fan animation
 let FanFrame = 0;
 let FanTimer = 0;
 let FanCount = 0;
+
+
+function animationFan(){
+
+  FanCount++;
+
+  if(FanCount >= 3){
+    FanFrame++;
+    FanCount = 0;
+  }
+
+  if(FanFrame >= assets.officeFan.length){
+    FanFrame = 0;
+  }
+
+  blendMode(SCREEN);
+
+  image(assets.officeFan[FanFrame], 720 + officex, 300, 125, 220);
+
+  blendMode(BLEND);
+}
+
 
 // Static animation
 let staticFrame = null;
@@ -127,8 +146,6 @@ let imageGroups = {
 
 
   // LOCATIONS
-
-
   backstage: {
     folder: "FNaF 1 Textures/Locations/Backstage/",
     files: [83, 205, 354, 358]
@@ -199,16 +216,14 @@ let imageGroups = {
   },
   // OFFICE IMAGE GROUPS
   
-
-
   officeDoorLeft: {
     folder: "FNaF 1 Textures/Office/Door & Lights/L. Door/",
-    files: [89, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105]
+    files: [103, 105, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 104]
   },
 
   officeDoorRight: {
     folder: "FNaF 1 Textures/Office/Door & Lights/R. Door/",
-    files: [88, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121]
+    files: [88, 121, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
   },
 
   officeLightLeft: {
@@ -252,10 +267,7 @@ let imageGroups = {
     files: [57, 59, 60]
   },
 
-
   // Main Menu
-
-
   menuTitle: {
     folder: "FNaF 1 Textures/Numbers & Nights/Camera and Nights/",
     files: [444]
@@ -301,9 +313,6 @@ let imageGroups = {
   },
 };
 
-
-
-
 // Image loading variables
 let totalImages = 0;
 let finishedImages = 0;
@@ -318,9 +327,6 @@ let gameState = "loading";
 // Light on or off
 let leftLightOn = false;
 let rightLightOn = false;
-
-
-
 
 
 // Load all images from one image group
@@ -358,8 +364,6 @@ async function loadImageGroup(groupName) {
 }
 
 
-
-
 // Load every image group
 function loadAllImages() {
 
@@ -379,9 +383,6 @@ function loadAllImages() {
 }
 
 
-
-
-
 // Check if all images have finished loading
 function checkImages() {
 
@@ -396,12 +397,12 @@ function checkImages() {
   }
 }
 
-
-
 let cameraSound;
 let cameraSound_putdown
 let cameraturn;
 let officeSound;
+let doorcloseSound;
+let lightSound;
 
 // Create the canvas and load images
 function setup() {
@@ -422,17 +423,20 @@ function setup() {
   cameraturn.volume = 0.5;
 
   officeSound = new Audio("FNaF 1 Textures/sounds/Buzz_Fan_Florescent2.wav");
-  officeSound.volume = 0.2;
+  officeSound.volume = 0.1;
   officeSound.loop = true;
+
+  doorcloseSound = new Audio("FNaF 1 Textures/sounds/SFXBible_12478.wav");
+  doorcloseSound.volume = 0.5;
+
+  lightSound = new Audio("FNaF 1 Textures/sounds/BallastHumMedium2.wav");
+  lightSound.volume = 0.3;
+  lightSound.loop = true;
 
   loadAllImages();
 }
 
 
-
-
-
-// Main game loop
 // Main game loop
 function draw() {
   background(0);
@@ -486,7 +490,6 @@ function drawLoadingScreen() {
 }
 
 
-
 // Freddy animation
 let freddyFrame = 0;
 let freddyCount = 0;
@@ -528,54 +531,54 @@ function drawMainMenu() {
 }
 
 
-let officex = 0;
+let officex = -100;
 let horizontal = 0;
 let incamera = 'false';
 
+
 function drawOffice(){
 
-  let office = assets.officeInside[1];
-
-  
+  // Look left
   if(mouseX <= 150){
     officex += 5;
-    if(officex >= 100){
-      officex = 100;
-    }
   }
 
+  // Look right
   else if(mouseX >= width-150){
     officex -= 5;
-    if(officex <= -100){
-      officex = -100;
-    }
-  }
-  else {
-    if(officex < 0){
-      officex += 5;
-      if(officex >= 0){
-        officex = 0;
-      }
-    }
-    else{
-      officex -= 5;
-      if(officex <= 0){
-        officex = 0;
-      }
-    }
   }
 
-  
+  // Keep the office inside the screen
+  officex = constrain(officex, -200, 0);
 
+  // Select the office background
+  let office = assets.officeInside[1];
 
-  if(leftLightOn === false && rightLightOn === false){
-    image(office, officex, 0, width, height);
-    
+  if(leftLightOn === true){
+    office = assets.officeInside[0];
+  }
+  else if(rightLightOn === true){
+    office = assets.officeInside[2];
   }
 
+  // Display the enlarged office
+  image(office, officex, -56, width+200, 832.5);
 
+  animationDoor();
+
+  animationFan();
+
+  drawDoorButtons();
 }
 
+
+function drawbutton(){
+  blendMode(SCREEN);
+
+  image(assets.tinyblackrectangel[0], 350, height*0.9, 500, 72);
+
+  blendMode(BLEND);
+}
 
 
 function mousePressed(){
@@ -595,15 +598,20 @@ function mousePressed(){
     }
   }
 
+  // Camera 
   else if(gameState === 'office' || gameState === 'camera'){
 
     if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'false'){
      
-      // Pause all other sounds
-
+      // Pause all the sound
       cameraturn.pause();
       officeSound.pause();
       
+      // Turn off the both lights
+      leftLightOn = false;
+      rightLightOn = false;
+      updateLightSound();
+
       // Play the camera sound
       cameraSound.currentTime = 0;
       cameraSound.play();
@@ -613,17 +621,69 @@ function mousePressed(){
     }
     else if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'true'){
 
-      // Pause all other sounds
+
       cameraSound.pause();
       cameraturn.pause();
 
-      // Play the camera sound
+      leftLightOn = false;
+      rightLightOn = false;
+      updateLightSound();
+
       cameraSound_putdown.currentTime = 0;
       cameraSound_putdown.play();
 
-      // Start the camera animation
       gameState = 'animation';
     }
+
+  // Door & light
+  else if(gameState === 'office'){
+
+    // Left door
+    if(isMouseinside(officex, 320, 80, 65)){
+    
+      if(doorleft === 'off'){
+        doorleft = 'on';
+      }
+      else{
+        doorleft = 'off';
+      }
+    
+      // Restart the door sound
+      doorcloseSound.pause();
+      doorcloseSound.currentTime = 0;
+      doorcloseSound.play();
+    }
+
+    // Left light
+    else if(isMouseinside(officex, 395, 80, 65)){
+      leftLightOn = !leftLightOn;
+      rightLightOn = false;
+      updateLightSound();
+    }
+
+    // Right door
+    else if(isMouseinside(width + 90 + officex, 320, 80, 65)){
+    
+      if(doorright === 'off'){
+        doorright = 'on';
+      }
+      else{
+        doorright = 'off';
+      }
+    
+      // Restart the door sound
+      doorcloseSound.pause();
+      doorcloseSound.currentTime = 0;
+      doorcloseSound.play();
+    }
+
+    // Right light
+    else if(isMouseinside(width + 90 + officex, 395, 80, 65)){
+      rightLightOn = !rightLightOn;
+      leftLightOn = false;
+      updateLightSound();
+    }
+  }
     else if(gameState === 'camera'){
 
     let mapX = width - 420;
@@ -671,22 +731,65 @@ function mousePressed(){
 }
 
 
-
-
 function isMouseinside(x, y, w, h){
   return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
 }
 
 
+let doorleft = 'off';
+let doorright = 'off';
 
-function drawbutton(){
+
+function drawDoorButtons(){
+
+  let leftButton = 0;
+  let rightButton = 2;
+
+  if(doorleft === 'off' && leftLightOn === false){
+    leftButton = 0;
+  }
+  else if(doorleft === 'on' && leftLightOn === false){
+    leftButton = 1;
+  }
+  else if(doorleft === 'off' && leftLightOn === true){
+    leftButton = 2;
+  }
+  else{
+    leftButton = 3;
+  }
+
+  if(doorright === 'off' && rightLightOn === false){
+    rightButton = 2;
+  }
+  else if(doorright === 'on' && rightLightOn === false){
+    rightButton = 3;
+  }
+  else if(doorright === 'off' && rightLightOn === true){
+    rightButton = 1;
+  }
+  else{
+    rightButton = 0;
+  }
+
   blendMode(SCREEN);
+  image(assets.officeLightLeft[leftButton], officex, 280, 80, 215);
+  blendMode(BLEND);
 
-  image(assets.tinyblackrectangel[0], 350, height*0.9, 500, 72);
-
+  blendMode(SCREEN);
+  image(assets.officeLightRight[rightButton], width + 90 + officex, 280, 80, 215);
   blendMode(BLEND);
 }
 
+
+function updateLightSound(){
+  if(leftLightOn === true || rightLightOn === true){
+    lightSound.play();
+  }
+  else{
+    lightSound.pause();
+    lightSound.currentTime = 0;
+  }
+}
 
 
 let cramCount = 0;
@@ -694,15 +797,9 @@ let cramFrame = 0;
 let startTime = 0;
 
 
-
-
-
-
-
 // Freddy animation
 let ScreensFrame = 0;
 let ScreensCount = 0;
-
 
 
 function animationcram(){
@@ -751,6 +848,68 @@ function animationcram(){
   // }
 }
 
+let DoorFrameleft = 0;
+let DoorCountleft = 0;
+let DoorFrameright = 0;
+let DoorCountright = 0;
+
+
+function animationDoor(){
+
+  // Left door animation
+  DoorCountleft++;
+  if(DoorCountleft >= 2){
+
+    if(doorleft === 'on'){
+      DoorFrameleft++;
+    }
+    else{
+      DoorFrameleft--;
+    }
+    DoorCountleft = 0;
+  }
+
+  DoorFrameleft = constrain(DoorFrameleft, 0, 14);
+
+  // Right door animation
+  DoorCountright++;
+
+  if(DoorCountright >= 2){
+
+    if(doorright === 'on'){
+      DoorFrameright++;
+    }
+    else{
+      DoorFrameright--;
+    }
+    DoorCountright = 0;
+  }
+  DoorFrameright = constrain(DoorFrameright, 0, 13);
+
+// Left door blend mode
+if(DoorFrameleft >= 6){
+  blendMode(BLEND);
+}
+else{
+  blendMode(SCREEN);
+}
+
+// Display the left door
+image(assets.officeDoorLeft[DoorFrameleft], 75 + officex, 0, 240, 720);
+
+
+// Right door blend mode
+if(DoorFrameright >= 6){
+  blendMode(BLEND);
+}
+else{
+  blendMode(SCREEN);
+}
+// Display the right door
+image(assets.officeDoorRight[DoorFrameright], width - 140 + officex, 0, 240, 720);
+// Reset blend mode
+blendMode(BLEND);
+}
 
 
 let noiseOn = false;
@@ -794,7 +953,6 @@ function drawCamButton(img, x, y, location){
 
 
 
-
 // Display the security camera
 function drawCamera(){
 
@@ -828,9 +986,6 @@ function drawCamera(){
   drawCameraButtons();
 }
 
-
-
-
 function drawNoise(){
 
   image(assets.staticFull[noiseFrame], 0, 0, width, height);
@@ -843,3 +998,5 @@ function drawNoise(){
     noiseFrame = 0;
   }
 }
+
+
