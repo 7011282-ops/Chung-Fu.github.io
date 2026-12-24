@@ -27,6 +27,7 @@ let assets = {
   eastHall: [],
   pirateCove: [],
   westHall: [],
+  foxyRun: [],
   westHallCorner: [],
   supplyCloset: [],
   restrooms: [],
@@ -53,6 +54,7 @@ let assets = {
   officeOther: [],
   officeHalloweene: [],
   officeFan: [],
+  officePower: [],
 
   // Cameras
   cameras: [],
@@ -172,7 +174,15 @@ let imageGroups = {
 
   westHall: {
     folder: "FNaF 1 Textures/Locations/West Hall/",
-    files: [43, 44, 206, 241, 244, 245, 246, 247, 248, 250, 280, 282, 283, 284, 285, 286, 287, 288, 289, 290, 292, 302, 306, 327, 329, 330, 331, 332, 333, 334, 335, 336, 337, 340]
+    files: [43, 44, 206]
+  },
+
+  foxyRun: {
+    folder: "FNaF 1 Textures/Locations/West Hall/Foxy Run/",
+    files: [241, 244, 245, 246, 247, 248, 250,
+      280, 282, 283, 284, 285, 286, 287, 288,
+      289, 290, 292, 302, 306, 327, 329, 330,
+      331, 332, 333, 334, 335, 336, 337, 340]
   },
 
   westHallCorner: {
@@ -265,6 +275,11 @@ let imageGroups = {
   officeFan: {
     folder: "FNaF 1 Textures/Office/Fan/",
     files: [57, 59, 60]
+  },
+
+  officePower: {
+    folder: "FNaF 1 Textures/Office/Door & Lights/Power/",
+    files: [212, 213, 214, 456, 455]
   },
 
   // Main Menu
@@ -464,10 +479,16 @@ function draw() {
 
   // Keep the camera button visible
   if(gameState === "office" ||
-     gameState === "camera" ||
-     gameState === "animation"){
+   gameState === "camera" ||
+   gameState === "animation"){
 
-    drawbutton();
+  drawbutton();
+  updateTime();
+  drawTime();
+  updateUsage();
+  updatePower();
+  drawPower();
+  drawUsage();
   }
 }
 
@@ -581,6 +602,18 @@ function drawbutton(){
 }
 
 
+let power = 100;
+let usage = 1;
+let lastPowerTime = 0;
+
+
+
+
+let gameHour = 0;
+let hourDuration = 5000;
+let nightStartTime = 0;
+
+
 function mousePressed(){
   if(gameState === 'menu'){
 
@@ -589,11 +622,18 @@ function mousePressed(){
       // When player click NewGame pause the menuMusic
       menuMusic.pause();
       officeSound.play();
+
+      nightStartTime = millis();
+      gameHour = 0;
+
+      power = 100;
+      usage = 1;
+      lastPowerTime = millis();
       gameState = 'office';
-      // menuMusic = new Audio("FNaF 1 Textures/sounds/ColdPresc B.wav");     
+      
     }
     else {
-      // If player are not click NewGame play the menuMusic
+      
       menuMusic.play();
     }
   }
@@ -858,7 +898,7 @@ function animationDoor(){
 
   // Left door animation
   DoorCountleft++;
-  if(DoorCountleft >= 2){
+  if(DoorCountleft >= 1){
 
     if(doorleft === 'on'){
       DoorFrameleft++;
@@ -874,7 +914,7 @@ function animationDoor(){
   // Right door animation
   DoorCountright++;
 
-  if(DoorCountright >= 2){
+  if(DoorCountright >= 1){
 
     if(doorright === 'on'){
       DoorFrameright++;
@@ -1000,3 +1040,89 @@ function drawNoise(){
 }
 
 
+function updateTime(){
+  gameHour = floor((millis() - nightStartTime) / hourDuration);
+  gameHour = constrain(gameHour, 0, 6);
+}
+
+function drawTime(){
+  blendMode(SCREEN);
+  if(gameHour === 0){
+    image(assets.Numbers[127], width-145, 20, 30, 38);
+    image(assets.Numbers[128], width-115, 20, 30, 38);
+
+  }
+  else{
+    image(assets.Numbers[126  + gameHour], width - 115, 20, 30, 38);
+  }
+  image(assets.CameraAndNight[18], width-80, 26, 42, 26);
+
+  blendMode(BLEND);
+
+  fill(255);
+  textSize(22);
+  textAlign(RIGHT, TOP);
+  text("Night 5", width-38, 65);
+}
+
+
+function updateUsage(){
+
+  // Basic power usage
+  usage = 1;
+  if(doorleft === 'on'){
+    usage++;
+  }
+  if(doorright === 'on'){
+    usage++;
+  }
+  if(leftLightOn === true || rightLightOn === true){
+    usage++;
+  }
+  if(gameState === 'camera' || gameState === 'animation'){
+    usage++;
+  }
+}
+
+function updatePower(){
+
+  let now = millis();
+  // The elapsed time
+  let elapsed = (now - lastPowerTime) / 1000;
+  // Reduce the remaining power
+  power -= usage * 0.2 * elapsed;
+
+  power = constrain(power, 0, 100);
+
+  lastPowerTime = now;
+}
+
+
+function drawPower(){
+
+  fill(255);
+  noStroke();
+  textSize(25);
+  textAlign(LEFT, TOP);
+  text("Power left: " + ceil(power) + "%", 30, height - 85);
+}
+
+function drawUsage(){
+
+  fill(255);
+  noStroke();
+  textSize(22);
+  textAlign(LEFT, TOP);
+
+  text("Usage:", 30, height - 50);
+
+  blendMode(SCREEN);
+
+  image(assets.officePower[usage - 1], 115, height - 53, 103, 32);
+
+  blendMode(BLEND);
+}
+
+function PowerOutage(){
+  
+}
