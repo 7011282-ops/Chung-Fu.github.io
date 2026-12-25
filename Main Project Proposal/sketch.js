@@ -418,6 +418,11 @@ let cameraturn;
 let officeSound;
 let doorcloseSound;
 let lightSound;
+let freddyMusic;
+let freddyMusicPlayed = false;
+let freddyMusicDuration = 0;
+let blackStart = 0;
+let powerDownSound;
 
 // Create the canvas and load images
 function setup() {
@@ -448,6 +453,11 @@ function setup() {
   lightSound.volume = 0.3;
   lightSound.loop = true;
 
+  freddyMusic = new Audio("FNaF 1 Textures/sounds/music box.wav");
+  freddyMusic.volume = 0.5;
+
+  powerDownSound = new Audio("FNaF 1 Textures/sounds/powerdown.wav");
+  powerDownSound.volume = 0.5;
   loadAllImages();
 }
 
@@ -477,10 +487,11 @@ function draw() {
     drawCamera();
   }
 
-  // Keep the camera button visible
-  if(gameState === "office" ||
-   gameState === "camera" ||
-   gameState === "animation"){
+  else if(gameState === 'powerOut'){
+    drawPowerOutage();
+  }
+
+  if(gameState === "office" || gameState === "camera" || gameState === "animation"){
 
   drawbutton();
   updateTime();
@@ -489,6 +500,10 @@ function draw() {
   updatePower();
   drawPower();
   drawUsage();
+  // only when power reach 0
+  if(power === 0){
+    PowerOutage();
+  }
   }
 }
 
@@ -605,7 +620,7 @@ function drawbutton(){
 let power = 100;
 let usage = 1;
 let lastPowerTime = 0;
-
+let powerOutStart = 0;
 
 
 
@@ -626,7 +641,7 @@ function mousePressed(){
       nightStartTime = millis();
       gameHour = 0;
 
-      power = 100;
+      power = 2;
       usage = 1;
       lastPowerTime = millis();
       gameState = 'office';
@@ -1108,7 +1123,6 @@ function drawPower(){
 }
 
 function drawUsage(){
-
   fill(255);
   noStroke();
   textSize(22);
@@ -1123,6 +1137,75 @@ function drawUsage(){
   blendMode(BLEND);
 }
 
+
 function PowerOutage(){
-  
+
+  // off all devices
+  doorleft = 'off';
+  doorright = 'off';
+  leftLightOn = false;
+  rightLightOn = false;
+  incamera = 'false';
+  freddyMusicPlayed = false;
+  freddyMusicDuration = random(5, 15);
+  freddyMusic.currentTime = 0;
+  blackStart = 0;
+
+  ScreensFrame = 0;
+  ScreensCount = 0;
+  usage = 0;
+  // pause sound
+  officeSound.pause();
+  lightSound.pause();
+  cameraSound.pause();
+  cameraSound_putdown.pause();
+  cameraturn.pause();
+  doorcloseSound.pause();
+  powerDownSound.currentTime = 0;
+  powerDownSound.play();
+
+  powerOutStart = millis();
+  gameState = 'powerOut';
+}
+
+
+
+function drawPowerOutage(){
+  if(mouseX <= 150){
+    officex += 5;
+  }
+  else if(mouseX >= width -150){
+    officex -= 5;
+  }
+  officex = constrain(officex, -200, 0);
+
+  let office = assets.officeInside[5];
+  if(powerDownSound.ended === true){
+    if(freddyMusicPlayed === false){
+      freddyMusic.play();
+      freddyMusicPlayed = true;
+    }
+    if(floor(millis() / 700) % 2 === 0){
+      office = assets.officeInside[6];
+    }
+  }
+  if(freddyMusic.currentTime >= freddyMusicDuration && blackStart === 0){
+
+  freddyMusic.pause();
+  blackStart = millis();
+  }
+
+  // dark office
+  image(office, officex, -56, width + 200, 832);
+  animationDoor();
+  // timer keep running 
+  updateTime();
+  drawTime();
+  drawPower();
+  if(blackStart !== 0){
+    background(0);
+    if(millis() - blackStart >= 1000){
+      gameState = 'freddyJumpscare';
+    }
+  }
 }
