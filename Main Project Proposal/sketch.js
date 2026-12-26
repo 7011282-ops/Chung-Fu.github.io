@@ -138,12 +138,12 @@ let imageGroups = {
 
   freddyLights: {
     folder: "FNaF 1 Textures/Jumpscares/Freddy/Lights Out!/",
-    files: [307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 348]
+    files: [307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325]
   },
 
   freddyPeekaboo: {
     folder: "FNaF 1 Textures/Jumpscares/Freddy/Peekaboo!/",
-    files: [39, 485, 489, 490, 491, 493, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 521]
+    files: [39, 485, 489, 490, 491, 493, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518]
   },
 
 
@@ -423,6 +423,7 @@ let freddyMusicPlayed = false;
 let freddyMusicDuration = 0;
 let blackStart = 0;
 let powerDownSound;
+let jumpscareSound;
 
 // Create the canvas and load images
 function setup() {
@@ -459,6 +460,9 @@ function setup() {
   powerDownSound = new Audio("FNaF 1 Textures/sounds/powerdown.wav");
   powerDownSound.volume = 0.5;
   loadAllImages();
+
+  jumpscareSound = new Audio("FNaF 1 Textures/sounds/XSCREAM.wav");
+  jumpscareSound.volume = 0.5;
 }
 
 
@@ -482,13 +486,20 @@ function draw() {
     animationcram();
   }
 
-  // Display the security camera
   else if(gameState === "camera"){
     drawCamera();
   }
 
   else if(gameState === 'powerOut'){
     drawPowerOutage();
+  }
+
+  else if(gameState === 'jumpscare'){
+    drawJumpscare(attackingEnemy);
+  }
+
+  else if(gameState === 'gameOver'){
+    drawGameOver();
   }
 
   if(gameState === "office" || gameState === "camera" || gameState === "animation"){
@@ -1205,7 +1216,63 @@ function drawPowerOutage(){
   if(blackStart !== 0){
     background(0);
     if(millis() - blackStart >= 1000){
-      gameState = 'freddyJumpscare';
-    }
+    startJumpscare("bonnie");
   }
+  }
+}
+
+
+let jumpscareFrame = 0;
+let jumpscareCount = 0;
+let jumpscareRepeat = 0;
+let attackingEnemy = "";
+
+function drawJumpscare(enemy){
+  image(assets[enemy][jumpscareFrame], 0, 0, width, height);
+  jumpscareCount++;
+  if(jumpscareCount >= 5){
+    jumpscareFrame++;
+    jumpscareCount = 0;
+  }
+  if(jumpscareFrame >= assets[enemy].length){
+    jumpscareFrame = 0;
+    jumpscareCount = 0;
+    jumpscareRepeat++;
+  }
+  if(jumpscareRepeat >= 1){
+    jumpscareRepeat = 0;
+    gameState = 'gameOver';
+  }
+}
+
+
+function drawGameOver(){
+
+  image(assets.backstage[3], 0, 0, width, height);
+
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(60);
+  text("Game Over", width/2, height-80);
+}
+
+
+
+function startJumpscare(enemy){
+  attackingEnemy = enemy;
+  officeSound.pause();
+  lightSound.pause();
+  cameraSound.pause();
+  cameraSound_putdown.pause();
+  cameraturn.pause();
+  doorcloseSound.pause();
+
+  jumpscareFrame = 0;
+  jumpscareCount = 0;
+  jumpscareRepeat = 0;
+
+  jumpscareSound.currentTime = 0;
+  jumpscareSound.play();
+
+  gameState = 'jumpscare';
 }
