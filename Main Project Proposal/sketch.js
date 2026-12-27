@@ -515,6 +515,9 @@ function draw() {
   if(power === 0){
     PowerOutage();
   }
+  else{
+    updateBonnie();
+  }
   }
 }
 
@@ -602,7 +605,13 @@ function drawOffice(){
   let office = assets.officeInside[1];
 
   if(leftLightOn === true){
-    office = assets.officeInside[0];
+
+    if(bonniePosition === 6){
+      office = assets.officeInside[3];
+    }
+    else{
+      office = assets.officeInside[0];
+    }
   }
   else if(rightLightOn === true){
     office = assets.officeInside[2];
@@ -648,15 +657,15 @@ function mousePressed(){
       // When player click NewGame pause the menuMusic
       menuMusic.pause();
       officeSound.play();
-
       nightStartTime = millis();
       gameHour = 0;
-
-      power = 2;
+      power = 100;
       usage = 1;
       lastPowerTime = millis();
+
+      bonniePosition = 0;
+      bonnieLastMove = millis();
       gameState = 'office';
-      
     }
     else {
       
@@ -686,18 +695,13 @@ function mousePressed(){
       gameState = 'animation';
     }
     else if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'true'){
-
-
       cameraSound.pause();
       cameraturn.pause();
-
       leftLightOn = false;
       rightLightOn = false;
       updateLightSound();
-
       cameraSound_putdown.currentTime = 0;
       cameraSound_putdown.play();
-
       gameState = 'animation';
     }
 
@@ -1018,14 +1022,12 @@ function drawCamButton(img, x, y, location){
 }
 
 
-
 // Display the security camera
 function drawCamera(){
 
   // Move the camera
   cameraX += cameraSpeed;
 
-  // Change direction
   if(cameraX >= 0){
     cameraSpeed = -1;
   }
@@ -1034,9 +1036,47 @@ function drawCamera(){
     cameraSpeed = 1;
   }
 
+  // Select the camera image
+  let cameraImage = 0;
+
+  // Show Stage
+  if(currentCamera === "showStage"){
+    if(bonniePosition === 0){
+      cameraImage = 1;
+    }
+    else{
+      cameraImage = 2;
+    }
+  }
+
+  // Dining Hall
+  else if(currentCamera === "diningHall" && bonniePosition === 1){
+    cameraImage = 1;
+  }
+
+  // Backstage
+  else if(currentCamera === "backstage" && bonniePosition === 2){
+    cameraImage = 1;
+  }
+
+  // West Hall
+  else if(currentCamera === "westHall" && bonniePosition === 3){
+    cameraImage = 2;
+  }
+
+  // Supply Closet
+  else if(currentCamera === "supplyCloset" && bonniePosition === 4){
+    cameraImage = 1;
+  }
+
+  // West Hall Corner
+  else if(currentCamera === "westHallCorner" && bonniePosition === 5){
+    cameraImage = 1;
+  }
+
   // Display the current camera
   if(assets[currentCamera]){
-    image(assets[currentCamera][0], cameraX, 0, width+200, height);
+    image(assets[currentCamera][cameraImage], cameraX, 0, width+200, height);
   }
   else{
     background(0);
@@ -1216,7 +1256,7 @@ function drawPowerOutage(){
   if(blackStart !== 0){
     background(0);
     if(millis() - blackStart >= 1000){
-    startJumpscare("bonnie");
+    startJumpscare("freddyLights");
   }
   }
 }
@@ -1275,4 +1315,43 @@ function startJumpscare(enemy){
   jumpscareSound.play();
 
   gameState = 'jumpscare';
+}
+
+
+// Bonnie AI
+// 0 = Show Stage
+// 1 = Dining Hall
+// 2 = Backstage
+// 3 = West Hall
+// 4 = Supply Closet
+// 5 = West Hall Corner
+// 6 = Left Door
+
+let bonniePosition = 0;
+let bonnieLastMove = 0;
+
+function updateBonnie(){
+
+  if(millis() - bonnieLastMove >= 5000){
+    bonnieLastMove = millis();
+
+    // Random movement
+    if(bonniePosition < 6){
+
+      if(random(0, 20) < 10){
+        bonniePosition++;
+      }
+    }
+
+    // Check the left door
+    else{
+      if(doorleft === 'on'){
+        bonniePosition = 0;
+      }
+      else{
+        startJumpscare("bonnie");
+      }
+    }
+    console.log("Bonnie:", bonniePosition);
+  }
 }
