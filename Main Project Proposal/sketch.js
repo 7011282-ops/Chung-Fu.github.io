@@ -504,20 +504,24 @@ function draw() {
 
   if(gameState === "office" || gameState === "camera" || gameState === "animation"){
 
-  drawbutton();
-  updateTime();
-  drawTime();
-  updateUsage();
-  updatePower();
-  drawPower();
-  drawUsage();
-  // only when power reach 0
-  if(power === 0){
-    PowerOutage();
-  }
-  else{
-    updateBonnie();
-  }
+    drawbutton();
+    updateTime();
+    drawTime();
+    updateUsage();
+    updatePower();
+    drawPower();
+    drawUsage();
+    // only when power reach 0
+    if(power === 0){
+      PowerOutage();
+    }
+    else{
+      updateBonnie();
+
+      if(gameState !== 'jumpscare'){
+        updateChica();
+      }
+    }
   }
 }
 
@@ -614,7 +618,13 @@ function drawOffice(){
     }
   }
   else if(rightLightOn === true){
-    office = assets.officeInside[2];
+
+    if(ChicaPosition === 6){
+      office = assets.officeInside[4];
+    }
+    else{
+      office = assets.officeInside[2];
+    }
   }
 
   // Display the enlarged office
@@ -665,6 +675,11 @@ function mousePressed(){
 
       bonniePosition = 0;
       bonnieLastMove = millis();
+
+      ChicaPosition = 0;
+      //timing for the two characters checks will be staggered
+      ChicaLastMove = millis() + 2500; 
+      
       gameState = 'office';
     }
     else {
@@ -1041,36 +1056,53 @@ function drawCamera(){
 
   // Show Stage
   if(currentCamera === "showStage"){
-    if(bonniePosition === 0){
+
+    if(bonniePosition === 0 && ChicaPosition === 0){
       cameraImage = 1;
     }
-    else{
+    else if(bonniePosition !== 0 && ChicaPosition === 0){
       cameraImage = 2;
+    }
+    else if(bonniePosition === 0 && ChicaPosition !== 0){
+      cameraImage = 3;
+    }
+    else{
+      cameraImage = 4;
     }
   }
 
   // Dining Hall
-  else if(currentCamera === "diningHall" && bonniePosition === 1){
-    cameraImage = 1;
+  else if(currentCamera === "diningHall"){
+    if(bonniePosition === 1){
+      cameraImage = 1;
+    }
+    else if(ChicaPosition === 1){
+      cameraImage = 3;
+    }
   }
 
-  // Backstage
+  // Bonnie cameras
   else if(currentCamera === "backstage" && bonniePosition === 2){
     cameraImage = 1;
   }
-
-  // West Hall
   else if(currentCamera === "westHall" && bonniePosition === 3){
     cameraImage = 2;
   }
-
-  // Supply Closet
   else if(currentCamera === "supplyCloset" && bonniePosition === 4){
     cameraImage = 1;
   }
-
-  // West Hall Corner
   else if(currentCamera === "westHallCorner" && bonniePosition === 5){
+    cameraImage = 1;
+  }
+
+  // Chica cameras
+  else if(currentCamera === "restrooms" && ChicaPosition === 2){
+    cameraImage = 1;
+  }
+  else if(currentCamera === "eastHall" && ChicaPosition === 4){
+    cameraImage = 1;
+  }
+  else if(currentCamera === "eastHallCorner" && ChicaPosition === 5){
     cameraImage = 1;
   }
 
@@ -1353,5 +1385,44 @@ function updateBonnie(){
       }
     }
     console.log("Bonnie:", bonniePosition);
+  }
+}
+
+
+
+// 0 = Show Stage
+// 1 = Dining Hall
+// 2 = Restrooms
+// 3 = Kitchen
+// 4 = East Hall
+// 5 = East Hall Corner
+// 6 = Right Door
+
+let ChicaLastMove = 0;
+let ChicaPosition = 0;
+
+function updateChica(){
+
+  if(millis() - ChicaLastMove >= 5000){
+    ChicaLastMove = millis();
+
+    // Random movement
+    if(ChicaPosition < 6){
+
+      if(random(0, 20) < 10){
+        ChicaPosition++;
+      }
+    }
+
+    // Check the right door
+    else{
+      if(doorright === 'on'){
+        ChicaPosition = 0;
+      }
+      else{
+        startJumpscare("chica");
+      }
+    }
+    console.log("Chica:", ChicaPosition);
   }
 }
