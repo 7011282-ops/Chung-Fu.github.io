@@ -503,7 +503,6 @@ function draw() {
   }
 
   if(gameState === "office" || gameState === "camera" || gameState === "animation"){
-
     drawbutton();
     updateTime();
     drawTime();
@@ -521,6 +520,13 @@ function draw() {
       if(gameState !== 'jumpscare'){
         updateChica();
       }
+      if(gameState !== 'jumpscare'){
+        updateFreddy();
+      }
+      // if(gameState !== 'jumpscare'){
+      //   updateFreddy();
+      // }
+
     }
   }
 }
@@ -529,7 +535,6 @@ function draw() {
 
 // Display the image loading progress
 function drawLoadingScreen() {
-
   fill(255);
   textSize(30);
   textAlign(CENTER, CENTER);
@@ -661,7 +666,6 @@ let nightStartTime = 0;
 
 function mousePressed(){
   if(gameState === 'menu'){
-
     if(isMouseinside(80, 250, 200, 50)){
 
       // When player click NewGame pause the menuMusic
@@ -672,57 +676,53 @@ function mousePressed(){
       power = 100;
       usage = 1;
       lastPowerTime = millis();
-
+      // bonnie
       bonniePosition = 0;
       bonnieLastMove = millis();
-
+      // Chica
       ChicaPosition = 0;
       //timing for the two characters checks will be staggered
-      ChicaLastMove = millis() + 2500; 
-      
+      ChicaLastMove = millis() + 4500; 
+      // Freddy
+      FreddyPosition = 0;
+      FreddyLastMove = millis() + 25000;
+
       gameState = 'office';
     }
     else {
-      
       menuMusic.play();
     }
   }
 
   // Camera 
   else if(gameState === 'office' || gameState === 'camera'){
-
     if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'false'){
-     
       // Pause all the sound
       cameraturn.pause();
       officeSound.pause();
-      
       // Turn off the both lights
       leftLightOn = false;
       rightLightOn = false;
       updateLightSound();
-
       // Play the camera sound
       cameraSound.currentTime = 0;
       cameraSound.play();
-
       // Start the camera animation
       gameState = 'animation';
     }
+    // In camera turn off the lights 
     else if(isMouseinside(350, height*0.9, 500, 72) && incamera === 'true'){
       cameraSound.pause();
       cameraturn.pause();
-      leftLightOn = false;
-      rightLightOn = false;
+      // leftLightOn = false;
+      // rightLightOn = false;
       updateLightSound();
       cameraSound_putdown.currentTime = 0;
       cameraSound_putdown.play();
       gameState = 'animation';
     }
-
   // Door & light
   else if(gameState === 'office'){
-
     // Left door
     if(isMouseinside(officex, 320, 80, 65)){
     
@@ -732,36 +732,31 @@ function mousePressed(){
       else{
         doorleft = 'off';
       }
-    
       // Restart the door sound
       doorcloseSound.pause();
       doorcloseSound.currentTime = 0;
       doorcloseSound.play();
     }
-
     // Left light
     else if(isMouseinside(officex, 395, 80, 65)){
       leftLightOn = !leftLightOn;
       rightLightOn = false;
       updateLightSound();
     }
-
     // Right door
     else if(isMouseinside(width + 90 + officex, 320, 80, 65)){
-    
+  
       if(doorright === 'off'){
         doorright = 'on';
       }
       else{
         doorright = 'off';
       }
-    
       // Restart the door sound
       doorcloseSound.pause();
       doorcloseSound.currentTime = 0;
       doorcloseSound.play();
     }
-
     // Right light
     else if(isMouseinside(width + 90 + officex, 395, 80, 65)){
       rightLightOn = !rightLightOn;
@@ -896,7 +891,6 @@ function animationcram(){
       ScreensFrame ++;
       ScreensCount = 0;
     }
-
     if(ScreensFrame >= assets.officeMonitor.length){
       ScreensFrame = 7;
     }
@@ -908,12 +902,10 @@ function animationcram(){
       ScreensFrame --;
       ScreensCount = 0;
     }
-
     if(ScreensFrame <= 0){
       ScreensFrame = 0;
     }
   }
-
   if(ScreensFrame === 8){
     gameState = 'camera';
     incamera = 'true';
@@ -940,7 +932,6 @@ let DoorCountright = 0;
 
 
 function animationDoor(){
-
   // Left door animation
   DoorCountleft++;
   if(DoorCountleft >= 1){
@@ -953,9 +944,7 @@ function animationDoor(){
     }
     DoorCountleft = 0;
   }
-
   DoorFrameleft = constrain(DoorFrameleft, 0, 14);
-
   // Right door animation
   DoorCountright++;
 
@@ -978,11 +967,8 @@ if(DoorFrameleft >= 6){
 else{
   blendMode(SCREEN);
 }
-
 // Display the left door
 image(assets.officeDoorLeft[DoorFrameleft], 75 + officex, 0, 240, 720);
-
-
 // Right door blend mode
 if(DoorFrameright >= 6){
   blendMode(BLEND);
@@ -997,8 +983,8 @@ blendMode(BLEND);
 }
 
 
-let noiseOn = false;
-let noiseDuration = 0;
+// let noiseOn = false;
+// let noiseDuration = 0;
 
 
 let cameraX = 0;
@@ -1006,7 +992,6 @@ let cameraSpeed = -1;
 let currentCamera = "showStage";
 
 function drawCameraButtons(){
-
   let mapX = width - 420;
   let mapY = height - 420;
 
@@ -1021,12 +1006,10 @@ function drawCameraButtons(){
   drawCamButton(9, mapX+201, mapY+321, "eastHallCorner");
   drawCamButton(11, mapX+311, mapY+235, "kitchen");  
   drawCamButton(12, mapX+319, mapY+105, "restrooms");      
-
 }
 
 
 function drawCamButton(img, x, y, location){
-
   if(currentCamera === location){
     image(assets.CameraAndNight[2], x, y, 60, 40);
   }
@@ -1039,7 +1022,6 @@ function drawCamButton(img, x, y, location){
 
 // Display the security camera
 function drawCamera(){
-
   // Move the camera
   cameraX += cameraSpeed;
 
@@ -1056,8 +1038,10 @@ function drawCamera(){
 
   // Show Stage
   if(currentCamera === "showStage"){
-
-    if(bonniePosition === 0 && ChicaPosition === 0){
+    if(FreddyPosition !== 0){
+      cameraImage = 6;
+    }
+    else if(bonniePosition === 0 && ChicaPosition === 0){
       cameraImage = 1;
     }
     else if(bonniePosition !== 0 && ChicaPosition === 0){
@@ -1070,7 +1054,6 @@ function drawCamera(){
       cameraImage = 4;
     }
   }
-
   // Dining Hall
   else if(currentCamera === "diningHall"){
     if(bonniePosition === 1){
@@ -1125,7 +1108,6 @@ function drawCamera(){
 }
 
 function drawNoise(){
-
   image(assets.staticFull[noiseFrame], 0, 0, width, height);
   noiseCount ++;
   if(noiseCount >= 5){
@@ -1165,7 +1147,6 @@ function drawTime(){
 
 
 function updateUsage(){
-
   // Basic power usage
   usage = 1;
   if(doorleft === 'on'){
@@ -1183,7 +1164,6 @@ function updateUsage(){
 }
 
 function updatePower(){
-
   let now = millis();
   // The elapsed time
   let elapsed = (now - lastPowerTime) / 1000;
@@ -1197,7 +1177,6 @@ function updatePower(){
 
 
 function drawPower(){
-
   fill(255);
   noStroke();
   textSize(25);
@@ -1378,7 +1357,13 @@ function updateBonnie(){
     // Check the left door
     else{
       if(doorleft === 'on'){
-        bonniePosition = 0;
+        // no bonnie alone image on stage
+        if(FreddyPosition === 0){
+          bonniePosition = 0;
+        }
+        else{
+          bonniePosition = 2;
+        }
       }
       else{
         startJumpscare("bonnie");
@@ -1389,7 +1374,7 @@ function updateBonnie(){
 }
 
 
-
+// Chica AI
 // 0 = Show Stage
 // 1 = Dining Hall
 // 2 = Restrooms
@@ -1417,12 +1402,50 @@ function updateChica(){
     // Check the right door
     else{
       if(doorright === 'on'){
-        ChicaPosition = 0;
+        if(FreddyPosition === 0){
+          // I don't have image of Chica alone on the stage
+          ChicaPosition = 0;
+        }
+        else{
+          ChicaPosition = 2;
+        }
       }
       else{
         startJumpscare("chica");
       }
     }
     console.log("Chica:", ChicaPosition);
+  }
+}
+
+// Freddy AI
+// 0 = Show Stage
+// 1 = Dining Hall
+// 2 = Restrooms
+// 3 = Kitchen
+// 4 = East Hall
+// 5 = East Hall Corner
+// 6 = Right Door
+
+let FreddyPosition = 0;
+let FreddyLastMove = 0;
+
+function updateFreddy(){
+  if(millis() - FreddyLastMove >= 7000){
+    FreddyLastMove = millis();
+    if(FreddyPosition < 6){
+      // Freddy leaves stage last
+      if(FreddyPosition !== 0 || bonniePosition !== 0 && ChicaPosition !== 0){
+        if(random(0, 20) < 5){
+          FreddyPosition++;
+        }
+      }
+    }
+    else{
+      if(doorright === 'off'){
+        startJumpscare("freddyPeekaboo");
+      }
+    }
+    console.log("Freddy:", FreddyPosition);
   }
 }
